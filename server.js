@@ -41,7 +41,7 @@ const ALLOWED_METHODS = new Set([
   'plate-history',
   'enforcement',
   'fines',
-  'fines-gmp'
+  'fines-gis'
 ]);
 
 function readBody(req) {
@@ -63,7 +63,7 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname === '/api/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ ok: true, service: 'Trade-In Desk' }));
+    res.end(JSON.stringify({ ok: true, service: 'Trade-In Desk Autoteka Style' }));
     return;
   }
 
@@ -73,7 +73,8 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({
         success: 0,
-        error: 'Токен AVTOVINCOD_API_TOKEN не задан в настройках Render'
+        code: 'NO_SERVER_TOKEN',
+        error: 'Токен AVTOVINCOD_API_TOKEN не задан в Environment Variables на Render'
       }));
       return;
     }
@@ -81,7 +82,7 @@ const server = http.createServer(async (req, res) => {
     const method = (url.searchParams.get('method') || '').trim();
     if (!ALLOWED_METHODS.has(method)) {
       res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ success: 0, error: `Метод не поддерживается: ${method}` }));
+      res.end(JSON.stringify({ success: 0, error: `Метод не разрешён: ${method}` }));
       return;
     }
 
@@ -105,7 +106,7 @@ const server = http.createServer(async (req, res) => {
             'Authorization': `Bearer ${token}`,
             'Accept': 'application/json'
           },
-          signal: AbortSignal.timeout(60000)
+          signal: AbortSignal.timeout(150000)
         };
         if (req.method === 'POST') {
           fetchOptions.headers['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8';
@@ -116,7 +117,7 @@ const server = http.createServer(async (req, res) => {
 
       let apiResponse = await doFetch();
       if (apiResponse.status === 429) {
-        await sleep(1600);
+        await sleep(1800);
         apiResponse = await doFetch();
       }
 
@@ -130,7 +131,8 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({
         success: 0,
-        error: 'Таймаут или ошибка соединения с AvtoVinCod',
+        code: 'NETWORK_TIMEOUT',
+        error: 'Таймаут или ошибка связи с api.avtovincod.ru',
         details: err.message
       }));
     }
@@ -140,7 +142,10 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/' || url.pathname === '/index.html') {
     try {
       const html = await fs.readFile(path.join(__dirname, 'index.html'), 'utf-8');
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-cache, no-store, must-revalidate'
+      });
       res.end(html);
     } catch {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -154,5 +159,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Trade-In Desk running on port ${PORT}`);
+  console.log(`TradeIn Desk listening on port ${PORT}`);
 });
