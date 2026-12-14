@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -17,6 +16,7 @@
       --line: #e7ebf1;
       --green: #16845b;
       --orange: #d88928;
+      --red: #d9383a;
     }
 
     * { box-sizing: border-box; }
@@ -39,6 +39,13 @@
       margin: auto;
     }
 
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
     .brand {
       font-size: 22px;
       font-weight: 800;
@@ -46,6 +53,17 @@
     }
 
     .brand span { color: #79a4ff; }
+
+    .balance-badge {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #dbe6ff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
 
     .subtitle {
       color: #b8c3d5;
@@ -119,6 +137,11 @@
       cursor: pointer;
     }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .primary {
       background: var(--blue);
       color: white;
@@ -130,30 +153,16 @@
       color: var(--blue);
     }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 5px;
-      margin-bottom: 14px;
-    }
-
-    .tab {
-      flex: 0 0 auto;
-      background: white;
-      color: #59647a;
-      border: 1px solid var(--line);
-      padding: 11px 14px;
-    }
-
-    .tab.active {
-      background: var(--dark);
-      color: white;
+    .btn-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
     }
 
     .check-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 11px;
       padding: 12px 0;
       border-bottom: 1px solid var(--line);
@@ -162,11 +171,32 @@
 
     .check-row:last-child { border-bottom: 0; }
 
+    .check-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
     .check-row input {
       width: 19px;
       height: 19px;
       accent-color: var(--blue);
+      flex-shrink: 0;
     }
+
+    .pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 12px;
+      background: #f1f4f9;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .pill.ok { background: #e4f6ed; color: var(--green); }
+    .pill.warn { background: #fff4df; color: #9a6419; }
+    .pill.bad { background: #fdeaea; color: var(--red); }
 
     .status {
       display: inline-block;
@@ -183,6 +213,11 @@
       color: var(--green);
     }
 
+    .status.bad {
+      background: #fdeaea;
+      color: var(--red);
+    }
+
     .result {
       display: none;
       background: #f0f5ff;
@@ -191,7 +226,52 @@
       padding: 14px;
       margin-top: 14px;
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.55;
+    }
+
+    .result.danger {
+      background: #fff1f1;
+      border-color: #f8caca;
+    }
+
+    .result.warning {
+      background: #fff8eb;
+      border-color: #f6dfb2;
+    }
+
+    .result.success {
+      background: #eefaf4;
+      border-color: #c6ebd9;
+    }
+
+    .detail-box {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-top: 9px;
+      font-size: 13px;
+    }
+
+    details {
+      margin-top: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--blue);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    pre {
+      background: #101827;
+      color: #dbe6ff;
+      padding: 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      overflow-x: auto;
+      margin: 8px 0 0;
     }
 
     .actions {
@@ -210,8 +290,15 @@
 
     @media (max-width: 600px) {
       .grid { grid-template-columns: 1fr; }
+      .btn-bar { grid-template-columns: 1fr; }
       .card { padding: 16px; }
       h1 { font-size: 22px; }
+    }
+
+    @media print {
+      .btn-bar, .actions, details, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; break-inside: avoid; }
     }
   </style>
 </head>
@@ -219,7 +306,10 @@
 
 <header>
   <div class="header-inner">
-    <div class="brand">TRADE-IN <span>DESK</span></div>
+    <div class="header-top">
+      <div class="brand">TRADE-IN <span>DESK</span></div>
+      <div class="balance-badge" id="balanceBadge">Баланс API: —</div>
+    </div>
     <div class="subtitle">Рабочее пространство отдела Trade-In</div>
   </div>
 </header>
@@ -227,7 +317,7 @@
 <main>
   <section class="intro">
     <h1>Проверка автомобиля</h1>
-    <div class="muted">Карточка автомобиля и результаты проверки</div>
+    <div class="muted">Карточка автомобиля и результаты проверки по базам</div>
   </section>
 
   <section class="card">
@@ -235,13 +325,13 @@
 
     <div class="grid">
       <div class="field">
-        <label for="vin">VIN номер</label>
-        <input id="vin" placeholder="17 символов" maxlength="17">
+        <label for="vin">VIN номер (или номер кузова)</label>
+        <input id="vin" placeholder="17 символов (или номер кузова)" maxlength="17" style="text-transform:uppercase">
       </div>
 
       <div class="field">
         <label for="plate">Государственный номер</label>
-        <input id="plate" placeholder="А000АА 000">
+        <input id="plate" placeholder="А000АА 000" style="text-transform:uppercase">
       </div>
 
       <div class="field">
@@ -265,9 +355,14 @@
       </div>
     </div>
 
-    <button class="primary" onclick="checkVehicle()">
-      Подготовить проверку
-    </button>
+    <div class="btn-bar">
+      <button id="btnCheckCar" class="primary" onclick="checkVehicle()">
+        Проверить автомобиль по базам
+      </button>
+      <button type="button" class="secondary" onclick="fillTestVehicle()">
+        Тест (0 ₽)
+      </button>
+    </div>
 
     <div class="result" id="vehicleResult"></div>
   </section>
@@ -282,6 +377,26 @@
       </div>
 
       <div class="field">
+        <label for="ownerBirth">Дата рождения (для ФССП)</label>
+        <input id="ownerBirth" placeholder="15.04.1985">
+      </div>
+
+      <div class="field">
+        <label for="ownerRegion">Код региона (для ФССП)</label>
+        <input id="ownerRegion" type="number" placeholder="26">
+      </div>
+
+      <div class="field">
+        <label for="ownerInn">ИНН собственника / юрлица</label>
+        <input id="ownerInn" type="number" placeholder="ИНН (если есть)">
+      </div>
+
+      <div class="field">
+        <label for="sts">Номер СТС (для штрафов)</label>
+        <input id="sts" placeholder="9912345678" style="text-transform:uppercase">
+      </div>
+
+      <div class="field">
         <label for="phone">Телефон</label>
         <input id="phone" type="tel" placeholder="+7">
       </div>
@@ -290,10 +405,10 @@
         <label for="ownership">Количество владельцев</label>
         <select id="ownership">
           <option value="">Не указано</option>
-          <option>1</option>
-          <option>2</option>
-          <option>3</option>
-          <option>4 и более</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4 и более">4 и более</option>
         </select>
       </div>
 
@@ -308,6 +423,12 @@
       </div>
     </div>
 
+    <button id="btnCheckOwner" class="secondary no-print" style="width:100%; margin-bottom:10px;" onclick="checkOwner()">
+      Проверить собственника (ФССП и штрафы)
+    </button>
+
+    <div class="result" id="ownerResult" style="margin-bottom:10px;"></div>
+
     <div class="muted">
       Данные собственника предназначены для внутренней работы
       и требуют надлежащего основания для обработки.
@@ -317,33 +438,35 @@
   <section class="card">
     <h2>03. Проверка истории автомобиля</h2>
     <div class="muted" style="margin-bottom:12px">
-      Отметьте результаты после фактической проверки.
+      Заполняется автоматически по результатам проверки и корректируется при осмотре.
     </div>
 
     <div id="historyChecks">
-      <label class="check-row"><input type="checkbox"> Ограничения регистрации</label>
-      <label class="check-row"><input type="checkbox"> Розыск автомобиля</label>
-      <label class="check-row"><input type="checkbox"> Залог автомобиля</label>
-      <label class="check-row"><input type="checkbox"> История ДТП</label>
-      <label class="check-row"><input type="checkbox"> История пробега</label>
-      <label class="check-row"><input type="checkbox"> Количество владельцев</label>
-      <label class="check-row"><input type="checkbox"> Работа в такси</label>
-      <label class="check-row"><input type="checkbox"> Таможенная история</label>
+      <label class="check-row"><span class="check-left"><input id="chk_restrict" type="checkbox"> Ограничения регистрации</span><span class="pill" id="pill_restrict">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_wanted" type="checkbox"> Розыск автомобиля</span><span class="pill" id="pill_wanted">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_pledge" type="checkbox"> Залог автомобиля (ФНП)</span><span class="pill" id="pill_pledge">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_accidents" type="checkbox"> История ДТП</span><span class="pill" id="pill_accidents">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_probeg" type="checkbox"> История пробега</span><span class="pill" id="pill_probeg">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_owners" type="checkbox"> Количество владельцев</span><span class="pill" id="pill_owners">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_taxi" type="checkbox"> Работа в такси</span><span class="pill" id="pill_taxi">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_customs" type="checkbox"> Таможенная история / ПТС</span><span class="pill" id="pill_customs">Не проверено</span></label>
     </div>
+
+    <div id="historyDetails"></div>
   </section>
 
   <section class="card">
     <h2>04. Технический осмотр</h2>
 
     <div id="techChecks">
-      <label class="check-row"><input type="checkbox"> Кузов и лакокрасочное покрытие</label>
-      <label class="check-row"><input type="checkbox"> Геометрия кузова</label>
-      <label class="check-row"><input type="checkbox"> Двигатель</label>
-      <label class="check-row"><input type="checkbox"> Коробка передач</label>
-      <label class="check-row"><input type="checkbox"> Подвеска</label>
-      <label class="check-row"><input type="checkbox"> Электроника</label>
-      <label class="check-row"><input type="checkbox"> Салон и комплектация</label>
-      <label class="check-row"><input type="checkbox"> Шины и диски</label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Кузов и лакокрасочное покрытие</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Геометрия кузова</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Двигатель</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Коробка передач</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Подвеска</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Электроника</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Салон и комплектация</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Шины и диски</span></label>
     </div>
 
     <div class="field" style="margin-top:15px">
@@ -373,7 +496,7 @@
       <input id="finalPrice" type="number" placeholder="Введите сумму">
     </div>
 
-    <button class="primary" onclick="makeReport()">
+    <button class="primary no-print" onclick="makeReport()">
       Сформировать итог проверки
     </button>
 
@@ -382,6 +505,9 @@
     <div class="actions">
       <button class="secondary" onclick="window.print()">
         Печать / PDF
+      </button>
+      <button class="secondary" onclick="copySummary()">
+        Скопировать сводку
       </button>
       <button class="secondary" onclick="clearForm()">
         Очистить форму
@@ -395,23 +521,336 @@
 </main>
 
 <script>
+  let lastApiRaw = null;
+
   function value(id) {
     return document.getElementById(id).value.trim();
   }
 
-  function checkVehicle() {
-    const vin = value("vin");
-    const result = document.getElementById("vehicleResult");
+  function normalizeLatin(str) {
+    const map = { 'А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','О':'O','Р':'P','С':'C','Т':'T','У':'Y','Х':'X' };
+    return str.toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, c => map[c] || c);
+  }
 
-    if (vin && vin.length !== 17) {
+  function setPill(id, text, state) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = "pill" + (state ? " " + state : "");
+  }
+
+  async function apiGet(method, params = {}) {
+    const url = new URL("/api/avtovincod", window.location.origin);
+    url.searchParams.set("method", method);
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== null && String(v).trim() !== "") {
+        url.searchParams.set(k, String(v).trim());
+      }
+    }
+    const res = await fetch(url.toString());
+    const data = await res.json();
+    if (data && data.billing && data.billing.balance !== undefined) {
+      document.getElementById("balanceBadge").textContent = "Баланс API: " + data.billing.balance + " ₽";
+    }
+    return data;
+  }
+
+  function fillTestVehicle() {
+    document.getElementById("vin").value = "X7TEST00000000001";
+    document.getElementById("plate").value = "";
+  }
+
+  async function checkVehicle() {
+    let vinRaw = value("vin").replace(/[\s-]/g, "");
+    const plateRaw = value("plate").toUpperCase().replace(/[\s-]/g, "");
+    const result = document.getElementById("vehicleResult");
+    const btn = document.getElementById("btnCheckCar");
+
+    if (!vinRaw && !plateRaw) {
+      result.className = "result warning";
       result.style.display = "block";
-      result.textContent = "Проверьте VIN: обычно он содержит 17 символов.";
+      result.textContent = "Введите VIN номер, номер кузова или государственный номер.";
       return;
     }
 
+    btn.disabled = true;
+    btn.textContent = "Запрашиваем базы ГИБДД и реестры...";
+    result.className = "result";
     result.style.display = "block";
-    result.textContent =
-      "Данные подготовлены. Автоматическая проверка через API пока не подключена.";
+    result.textContent = "Выполняется комплексная проверка автомобиля. Обычно занимает 5–12 секунд...";
+
+    let totalCost = 0;
+
+    try {
+      let gosData = null;
+      let isBodyNumber = false;
+
+      // 1. Если есть госномер, но нет VIN — сначала узнаём VIN и СТС по госномеру
+      if (!vinRaw && plateRaw) {
+        gosData = await apiGet("gos2vin", { plate: plateRaw });
+        if (gosData?.billing?.cost) totalCost += Number(gosData.billing.cost) || 0;
+
+        if (gosData.success === 0 && gosData.error) {
+          throw new Error(gosData.error);
+        }
+
+        if (gosData.vin) {
+          vinRaw = gosData.vin;
+          document.getElementById("vin").value = gosData.vin;
+        } else if (gosData.bodyNumber) {
+          vinRaw = gosData.bodyNumber;
+          isBodyNumber = true;
+          document.getElementById("vin").value = gosData.bodyNumber;
+        }
+
+        if (gosData.sts && gosData.sts.series && gosData.sts.number) {
+          document.getElementById("sts").value = gosData.sts.series + gosData.sts.number;
+        }
+        if (gosData.brand || gosData.model) {
+          document.getElementById("brand").value = [gosData.brand, gosData.model].filter(Boolean).join(" ");
+        }
+        if (gosData.year) {
+          document.getElementById("year").value = gosData.year;
+        }
+      }
+
+      if (!vinRaw) {
+        throw new Error("По указанному госномеру не удалось определить VIN или номер кузова.");
+      }
+
+      const normalizedId = normalizeLatin(vinRaw);
+      if (normalizedId.length !== 17) {
+        isBodyNumber = true;
+      }
+
+      const idParam = isBodyNumber ? { body: normalizedId } : { vin: normalizedId };
+      const scoreEndpoint = isBodyNumber ? "score-body" : "score";
+      const regEndpoint = isBodyNumber ? "body" : "vin";
+
+      // 2. Параллельно запрашиваем ключевые базы для выкупа
+      const [scoreRes, regRes, pledgeRes, accRes, probegRes, taxiRes, engineRes] = await Promise.all([
+        apiGet(scoreEndpoint, idParam),
+        apiGet(regEndpoint, idParam),
+        apiGet("pledge", idParam),
+        apiGet("accidents-rt", idParam),
+        apiGet("probeg", idParam),
+        apiGet("taxi", plateRaw ? { plate: plateRaw } : idParam),
+        apiGet("autopark", idParam)
+      ]);
+
+      [scoreRes, regRes, pledgeRes, accRes, probegRes, taxiRes, engineRes].forEach(r => {
+        if (r?.billing?.cost) totalCost += Number(r.billing.cost) || 0;
+      });
+
+      // 3. Если в ограничениях есть номера ИП — автоматически пробиваем причину и сумму в ФССП
+      const fsspList = [];
+      const scoreJsonStr = JSON.stringify(scoreRes || {});
+      const ipMatches = scoreJsonStr.match(/\d{3,8}\/\d{2}\/\d{5}-ИП/g);
+      if (ipMatches && ipMatches.length) {
+        const uniqueIps = [...new Set(ipMatches)].slice(0, 4);
+        await Promise.all(uniqueIps.map(async (ipNum) => {
+          const fRes = await apiGet("enforcement", { number: ipNum });
+          if (fRes?.billing?.cost) totalCost += Number(fRes.billing.cost) || 0;
+          fsspList.push({ ipNum, data: fRes });
+        }));
+      }
+
+      lastApiRaw = { gosData, scoreRes, regRes, pledgeRes, accRes, probegRes, taxiRes, engineRes, fsspList };
+
+      // Заполняем карточку авто, если поля пустые
+      const veh = regRes?.vehicle || scoreRes?.vehicle || regRes || {};
+      if (!value("brand") && (veh.brand || veh.model || veh.marka)) {
+        document.getElementById("brand").value = [veh.brand || veh.marka, veh.model].filter(Boolean).join(" ");
+      }
+      if (!value("year") && veh.year) {
+        document.getElementById("year").value = veh.year;
+      }
+
+      // Анализ результатов для чекбоксов и статуса
+      const restrictions = scoreRes?.restrictions || scoreRes?.restrict || [];
+      const wanted = scoreRes?.wanted || scoreRes?.search || [];
+      const pledges = pledgeRes?.pledges || pledgeRes?.records || (pledgeRes?.is_pledged ? [pledgeRes] : []);
+      const accidents = accRes?.accidents || accRes?.records || [];
+      const mileages = probegRes?.records || probegRes?.mileages || [];
+      const owners = regRes?.ownershipPeriods || regRes?.periods || scoreRes?.ownershipPeriods || [];
+      const taxiRecords = taxiRes?.licenses || taxiRes?.records || [];
+
+      const hasRestrict = Array.isArray(restrictions) && restrictions.length > 0;
+      const hasWanted = Array.isArray(wanted) && wanted.length > 0;
+      const hasPledge = Array.isArray(pledges) && pledges.length > 0;
+      const hasAccidents = Array.isArray(accidents) && accidents.length > 0;
+      const hasTaxi = (Array.isArray(taxiRecords) && taxiRecords.length > 0) || Boolean(gosData?.isTaxi);
+
+      // Проверка скрутки пробега
+      let rollbackDetected = false;
+      if (Array.isArray(mileages) && mileages.length > 1) {
+        for (let i = 1; i < mileages.length; i++) {
+          const prev = Number(mileages[i - 1].mileage || mileages[i - 1].value || 0);
+          const curr = Number(mileages[i].mileage || mileages[i].value || 0);
+          if (prev > 0 && curr > 0 && curr < prev) {
+            rollbackDetected = true;
+            break;
+          }
+        }
+      }
+
+      // Автоматически проставляем чекбоксы и бейджи в Разделе 03
+      document.getElementById("chk_restrict").checked = !hasRestrict;
+      setPill("pill_restrict", hasRestrict ? `Запретов: ${restrictions.length}` : "Чисто", hasRestrict ? "bad" : "ok");
+
+      document.getElementById("chk_wanted").checked = !hasWanted;
+      setPill("pill_wanted", hasWanted ? "В РОЗЫСКЕ" : "Чисто", hasWanted ? "bad" : "ok");
+
+      document.getElementById("chk_pledge").checked = !hasPledge;
+      setPill("pill_pledge", hasPledge ? `В залоге (${pledges.length})` : "Чисто", hasPledge ? "bad" : "ok");
+
+      document.getElementById("chk_accidents").checked = !hasAccidents;
+      setPill("pill_accidents", hasAccidents ? `ДТП: ${accidents.length}` : "Без ДТП", hasAccidents ? "warn" : "ok");
+
+      document.getElementById("chk_probeg").checked = !rollbackDetected;
+      setPill("pill_probeg", rollbackDetected ? "Скрутка!" : (mileages.length ? `Записей: ${mileages.length}` : "Ок"), rollbackDetected ? "bad" : "ok");
+
+      const ownersCount = Array.isArray(owners) ? owners.length : 0;
+      document.getElementById("chk_owners").checked = ownersCount > 0;
+      setPill("pill_owners", ownersCount ? `Владельцев: ${ownersCount}` : "Нет данных", ownersCount ? "ok" : "");
+      if (ownersCount > 0) {
+        const sel = document.getElementById("ownership");
+        sel.value = ownersCount >= 4 ? "4 и более" : String(ownersCount);
+      }
+
+      document.getElementById("chk_taxi").checked = !hasTaxi;
+      setPill("pill_taxi", hasTaxi ? "Найдено такси" : "Чисто", hasTaxi ? "warn" : "ok");
+
+      document.getElementById("chk_customs").checked = Boolean(regRes?.success === 1);
+      setPill("pill_customs", regRes?.success === 1 ? "Проверено" : "Нет данных", regRes?.success === 1 ? "ok" : "");
+
+      // Сводка в Разделе 01
+      const redAlerts = [];
+      const warnAlerts = [];
+      if (hasWanted) redAlerts.push("Автомобиль числится в РОЗЫСКЕ!");
+      if (hasRestrict) redAlerts.push(`Действующие запреты на рег. действия: ${restrictions.length} шт.`);
+      if (hasPledge) redAlerts.push(`Автомобиль в ЗАЛОГЕ (реестр ФНП): ${pledges.length} шт.`);
+      if (rollbackDetected) warnAlerts.push("Обнаружено уменьшение пробега в истории ТО.");
+      if (hasAccidents) warnAlerts.push(`Зафиксированы ДТП по базе ГИБДД: ${accidents.length} шт.`);
+      if (hasTaxi) warnAlerts.push("Найдены разрешения на работу в такси.");
+
+      const engineNum = engineRes?.engineNumber || engineRes?.engine_number || veh.engineNumber || "—";
+
+      if (redAlerts.length) {
+        result.className = "result danger";
+      } else if (warnAlerts.length) {
+        result.className = "result warning";
+      } else {
+        result.className = "result success";
+      }
+
+      result.innerHTML = `
+        <strong>${redAlerts.length ? "СТОП-ФАКТОР: есть критические ограничения" : (warnAlerts.length ? "ВНИМАНИЕ: есть нюансы для торга" : "Юридически чисто по проверенным базам")}</strong><br>
+        VIN / Кузов: <b>${escapeHtml(normalizedId)}</b> · Номер двигателя: <b>${escapeHtml(String(engineNum))}</b><br>
+        ${[...redAlerts, ...warnAlerts].map(a => `• ${escapeHtml(a)}`).join("<br>")}
+        <div class="muted" style="font-size:12px; margin-top:6px;">Стоимость запроса по базам: ${totalCost.toFixed(2)} ₽</div>
+      `;
+
+      // Подробная расшифровка в Разделе 03
+      let detailsHtml = "";
+
+      if (hasRestrict) {
+        detailsHtml += `<div class="detail-box" style="border-color:#f8caca;">
+          <strong>Ограничения регистрации (${restrictions.length}):</strong><br>
+          ${restrictions.map(r => `• ${escapeHtml(r.type || "Запрет")} от ${escapeHtml(r.date || "—")} (${escapeHtml(r.initiator || r.region || "—")}) — ${escapeHtml(r.reason || "")}`).join("<br>")}
+          ${fsspList.map(f => `<div style="margin-top:6px;"><b>Расшифровка долга по ${escapeHtml(f.ipNum)}:</b><pre>${escapeHtml(JSON.stringify(f.data, null, 2))}</pre></div>`).join("")}
+        </div>`;
+      }
+
+      if (ownersCount) {
+        detailsHtml += `<div class="detail-box">
+          <strong>Периоды владения (${ownersCount}):</strong><br>
+          ${owners.map((o, i) => `${i + 1}. ${escapeHtml(o.ownerType || o.owner_type || "Владелец")}: ${escapeHtml(o.from || o.start_date || "?")} — ${escapeHtml(o.to || o.end_date || "по н.в.")}`).join("<br>")}
+        </div>`;
+      }
+
+      if (Array.isArray(mileages) && mileages.length) {
+        detailsHtml += `<div class="detail-box">
+          <strong>Фиксации пробега:</strong><br>
+          ${mileages.map(m => `• ${escapeHtml(m.date || "—")}: <b>${Number(m.mileage || m.value || 0).toLocaleString("ru-RU")} км</b> (${escapeHtml(m.source || "ТО")})`).join("<br>")}
+        </div>`;
+      }
+
+      detailsHtml += `<details><summary>Показать полный технический ответ API (JSON)</summary><pre>${escapeHtml(JSON.stringify(lastApiRaw, null, 2))}</pre></details>`;
+      document.getElementById("historyDetails").innerHTML = detailsHtml;
+
+    } catch (err) {
+      result.className = "result danger";
+      result.innerHTML = `<strong>Ошибка проверки:</strong> ${escapeHtml(err.message)}`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Проверить автомобиль по базам";
+    }
+  }
+
+  async function checkOwner() {
+    const fio = value("owner");
+    const birth = value("ownerBirth");
+    const region = value("ownerRegion");
+    const inn = value("ownerInn");
+    const sts = value("sts");
+    const out = document.getElementById("ownerResult");
+    const btn = document.getElementById("btnCheckOwner");
+
+    if (!fio && !inn && !sts) {
+      out.className = "result warning";
+      out.style.display = "block";
+      out.textContent = "Укажите ФИО собственника, ИНН или номер СТС для проверки.";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Проверяем ФССП и штрафы...";
+    out.className = "result";
+    out.style.display = "block";
+    out.textContent = "Выполняется запрос в базу судебных приставов и штрафов...";
+
+    try {
+      const tasks = [];
+
+      if (inn || fio) {
+        const params = inn ? { inn } : { fio, birth_date: birth, region };
+        tasks.push(apiGet("enforcement", params).then(data => ({ type: "fssp", data })));
+      }
+
+      if (sts) {
+        tasks.push(apiGet("fines", { sts }).then(data => ({ type: "fines", data })));
+      }
+
+      const resList = await Promise.all(tasks);
+      const fsspObj = resList.find(x => x.type === "fssp")?.data;
+      const finesObj = resList.find(x => x.type === "fines")?.data;
+
+      const proceedings = fsspObj?.proceedings || fsspObj?.records || fsspObj?.items || [];
+      const fines = finesObj?.fines || finesObj?.records || [];
+
+      const hasDebt = Array.isArray(proceedings) && proceedings.length > 0;
+      const hasFines = Array.isArray(fines) && fines.length > 0;
+
+      out.className = (hasDebt || hasFines) ? "result warning" : "result success";
+
+      let html = `<strong>Результаты проверки собственника:</strong><br>`;
+      if (fsspObj) {
+        const sumDebt = proceedings.reduce((s, p) => s + (Number(p.debt || p.amount || p.sum || 0)), 0);
+        html += `• ФССП (приставы): ${hasDebt ? `найдено производств — <b>${proceedings.length}</b> на сумму <b>${sumDebt.toLocaleString("ru-RU")} ₽</b>` : "долгов не найдено"}<br>`;
+      }
+      if (finesObj) {
+        html += `• Штрафы ГИБДД по СТС: ${hasFines ? `найдено неоплаченных — <b>${fines.length}</b>` : "неоплаченных штрафов не найдено"}<br>`;
+      }
+      html += `<details><summary>Подробные данные по собственнику (JSON)</summary><pre>${escapeHtml(JSON.stringify({ fsspObj, finesObj }, null, 2))}</pre></details>`;
+      out.innerHTML = html;
+    } catch (err) {
+      out.className = "result danger";
+      out.textContent = "Ошибка при проверке собственника: " + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Проверить собственника (ФССП и штрафы)";
+    }
   }
 
   function makeReport() {
@@ -432,16 +871,36 @@
     result.style.display = "block";
     result.innerHTML =
       "<strong>Карточка проверки сформирована.</strong><br>" +
-      "Автомобиль: " + escapeHtml(value("brand") || "Не указано") + "<br>" +
-      "VIN: " + escapeHtml(value("vin") || "Не указан") + "<br>" +
+      "Автомобиль: " + escapeHtml(value("brand") || "Не указано") +
+      (value("year") ? " (" + escapeHtml(value("year")) + " г.)" : "") + "<br>" +
+      "VIN: " + escapeHtml(value("vin") || "Не указан") +
+      (value("plate") ? " · Госномер: " + escapeHtml(value("plate")) : "") + "<br>" +
+      "Собственник: " + escapeHtml(value("owner") || "Не указан") +
+      (value("ownership") ? " · Владельцев: " + escapeHtml(value("ownership")) : "") + "<br>" +
       "Отмечено пунктов: " + checked + " из " + total + "<br>" +
-      "Решение: " + escapeHtml(value("decision") || "Не принято") +
-      "<br><br>Это предварительная карточка. Неотмеченные пункты " +
-      "не означают, что проверка пройдена.";
+      "Решение: <b>" + escapeHtml(value("decision") || "Не принято") + "</b>" +
+      (value("finalPrice") ? "<br>Предложение дилера: <b>" + Number(value("finalPrice")).toLocaleString("ru-RU") + " ₽</b>" : "");
+  }
+
+  function copySummary() {
+    const text = [
+      `TRADE-IN DESK — Карточка осмотра`,
+      `Авто: ${value("brand") || "—"} ${value("year") ? "(" + value("year") + " г.)" : ""}`,
+      `VIN: ${value("vin") || "—"} | Госномер: ${value("plate") || "—"}`,
+      `Пробег: ${value("mileage") ? Number(value("mileage")).toLocaleString("ru-RU") + " км" : "—"}`,
+      `Собственник: ${value("owner") || "—"} | Владельцев: ${value("ownership") || "—"}`,
+      `Решение: ${value("decision") || "Не принято"}`,
+      value("finalPrice") ? `Предложение дилера: ${Number(value("finalPrice")).toLocaleString("ru-RU")} ₽` : null,
+      value("notes") ? `Комментарий: ${value("notes")}` : null
+    ].filter(Boolean).join("\n");
+
+    navigator.clipboard.writeText(text).then(() => {
+      alert("Сводка скопирована в буфер обмена");
+    });
   }
 
   function escapeHtml(text) {
-    return text.replace(/[&<>"']/g, function (char) {
+    return String(text).replace(/[&<>"']/g, function (char) {
       return {
         "&": "&amp;",
         "<": "&lt;",
@@ -471,8 +930,13 @@
       el.style.display = "none";
     });
 
-    document.getElementById("status").textContent =
-      "Проверка не завершена";
+    document.querySelectorAll(".pill").forEach(function (el) {
+      el.textContent = "Не проверено";
+      el.className = "pill";
+    });
+
+    document.getElementById("historyDetails").innerHTML = "";
+    document.getElementById("status").textContent = "Проверка не завершена";
     document.getElementById("status").className = "status";
   }
 </script>
