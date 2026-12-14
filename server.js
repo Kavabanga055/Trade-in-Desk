@@ -13,15 +13,19 @@ const ALLOWED_METHODS = new Set([
   'brief',
   'decode',
   'vin',
+  'body',
   'vin-archive',
   'score',
+  'score-body',
   'pledge',
   'accidents-rt',
+  'accidents',
   'probeg',
   'taxi',
   'sharing',
   'osago',
   'service',
+  'offers',
   'price',
   'lawsuits',
   'autopark',
@@ -36,18 +40,18 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname === '/api/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ ok: true, service: 'TradeIn Desk' }));
+    res.end(JSON.stringify({ ok: true, service: 'Trade-In Desk' }));
     return;
   }
 
-  // Прокси-запрос к AvtoVinCod
+  // Прокси к api.avtovincod.ru (токен берётся из настроек Render)
   if (url.pathname === '/api/avtovincod' && req.method === 'GET') {
     const token = process.env.AVTOVINCOD_API_TOKEN;
     if (!token) {
       res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({
         success: 0,
-        error: 'Токен AVTOVINCOD_API_TOKEN не добавлен в Environment Variables на Render'
+        error: 'Не задан AVTOVINCOD_API_TOKEN в настройках Render (Environment Variables)'
       }));
       return;
     }
@@ -55,7 +59,7 @@ const server = http.createServer(async (req, res) => {
     const method = (url.searchParams.get('method') || '').trim();
     if (!ALLOWED_METHODS.has(method)) {
       res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ success: 0, error: `Неизвестный метод API: ${method}` }));
+      res.end(JSON.stringify({ success: 0, error: `Метод не разрешён: ${method}` }));
       return;
     }
 
@@ -73,7 +77,7 @@ const server = http.createServer(async (req, res) => {
           'Authorization': `Bearer ${token}`,
           'Accept': 'application/json'
         },
-        signal: AbortSignal.timeout(50000)
+        signal: AbortSignal.timeout(55000)
       });
 
       const bodyText = await apiResponse.text();
@@ -93,15 +97,15 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Главный экран приложения
+  // Отдача вашего index.html
   if (url.pathname === '/' || url.pathname === '/index.html') {
     try {
       const html = await fs.readFile(path.join(__dirname, 'index.html'), 'utf-8');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(html);
     } catch {
-      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Сервер запущен. Добавьте index.html в репозиторий.');
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Файл index.html не найден в репозитории');
     }
     return;
   }
@@ -111,5 +115,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`TradeIn Desk listening on ${PORT}`);
+  console.log(`Trade-In Desk running on port ${PORT}`);
 });
