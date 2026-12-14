@@ -18,15 +18,21 @@ const ALLOWED_METHODS = new Set([
   'score',
   'score-body',
   'pledge',
+  'lizing',
+  'elpts',
+  'customs',
+  'customs-fts',
   'accidents-rt',
   'accidents',
   'probeg',
   'taxi',
   'sharing',
   'osago',
+  'osago-history',
   'service',
   'offers',
   'price',
+  'pros-cons',
   'lawsuits',
   'autopark',
   'plate-history',
@@ -34,6 +40,18 @@ const ALLOWED_METHODS = new Set([
   'fines',
   'fines-gmp'
 ]);
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', chunk => {
+      data += chunk;
+      if (data.length > 100_000) reject(new Error('Payload too large'));
+    });
+    req.on('end', () => resolve(data));
+    req.on('error', reject);
+  });
+}
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
@@ -44,14 +62,14 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Прокси к api.avtovincod.ru (токен берётся из настроек Render)
-  if (url.pathname === '/api/avtovincod' && req.method === 'GET') {
+  // Прокси к api.avtovincod.ru (поддерживает GET и POST для персональных данных)
+  if (url.pathname === '/api/avtovincod' && (req.method === 'GET' || req.method === 'POST')) {
     const token = process.env.AVTOVINCOD_API_TOKEN;
     if (!token) {
       res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({
         success: 0,
-        error: 'Не задан AVTOVINCOD_API_TOKEN в настройках Render (Environment Variables)'
+        error: 'Токен AVTOVINCOD_API_TOKEN не задан в настройках Render'
       }));
       return;
     }
@@ -59,7 +77,7 @@ const server = http.createServer(async (req, res) => {
     const method = (url.searchParams.get('method') || '').trim();
     if (!ALLOWED_METHODS.has(method)) {
       res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ success: 0, error: `Метод не разрешён: ${method}` }));
+      res.end(JSON.stringify({ success: 0, error: `Метод не поддерживается: ${method}` }));
       return;
     }
 
@@ -71,16 +89,24 @@ const server = http.createServer(async (req, res) => {
     }
 
     try {
-      const apiResponse = await fetch(targetUrl, {
-        method: 'GET',
+      const fetchOptions = {
+        method: req.method,
         headers: {
           'Authorization': `Bearer ${token}`,
           'Accept': 'application/json'
         },
         signal: AbortSignal.timeout(55000)
-      });
+      };
 
+      if (req.method === 'POST') {
+        const rawBody = await readBody(req);
+        fetchOptions.headers['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8';
+        fetchOptions.body = rawBody;
+      }
+
+      const apiResponse = await fetch(targetUrl, fetchOptions);
       const bodyText = await apiResponse.text();
+
       res.writeHead(apiResponse.status, {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store'
@@ -90,14 +116,14 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({
         success: 0,
-        error: 'Таймаут или ошибка связи с AvtoVinCod',
+        error: 'Таймаут или ошибка соединения с AvtoVinCod',
         details: err.message
       }));
     }
     return;
   }
 
-  // Отдача вашего index.html
+  // Главная страница
   if (url.pathname === '/' || url.pathname === '/index.html') {
     try {
       const html = await fs.readFile(path.join(__dirname, 'index.html'), 'utf-8');
@@ -105,7 +131,7 @@ const server = http.createServer(async (req, res) => {
       res.end(html);
     } catch {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Файл index.html не найден в репозитории');
+      res.end('Файл index.html не найден');
     }
     return;
   }
