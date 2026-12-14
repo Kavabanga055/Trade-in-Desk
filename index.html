@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Отчёт об истории автомобиля — Trade-In Desk</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --soft: #f6f7f9;
+      --text: #141414;
+      --sec: #6e7582;
+      --muted: #9ba1ad;
+      --line: #eaedf2;
+      --blue: #0099ff;
+      --blue-hover: #0082db;
+      --blue-soft: #e7f4ff;
+      --green: #00b341;
+      --green-bg: #e6f8ed;
+      --orange: #ff9500;
+      --orange-bg: #fff4e1;
+      --red: #ff3b30;
+      --red-bg: #ffebe9;
+      --radius: 20px;
+      --radius-sm: 12px;
+      --shadow: 0 2px 14px rgba(17, 24, 39, 0.045);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      padding-bottom: calc(44px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner, .wrap {
+      width: min(100% - 24px, 960px);
+      margin: 0 auto;
+    }
+
+    .topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #00b341 0%, #0099ff 100%);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+    }
+
+    .balance-pill {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sec);
+    }
+    .balance-pill b { color: var(--text); }
+
+    .search-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-top: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .search-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 4px 0;
+      letter-spacing: -0.3px;
+    }
+
+    .search-sub {
+      font-size: 13px;
+      color: var(--sec);
+      margin-bottom: 13px;
+    }
+
+    .search-grid {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--soft);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      background: #fff;
+      border-color: var(--blue);
+    }
+
+    button {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-hover); }
+    .btn-soft { background: var(--soft); color: var(--text); border: 1px solid var(--line); }
+    .btn-blue-soft { background: var(--blue-soft); color: var(--blue); }
+
+    .mode-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .mode-pills { display: flex; gap: 6px; }
+
+    .m-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--soft);
+      color: var(--sec);
+    }
+    .m-pill.active { background: var(--text); color: #fff; }
+
+    .progress-bar {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--blue-soft);
+      color: #005b99;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .sticky-tabs {
+      display: none;
+      position: sticky;
+      top: 53px;
+      z-index: 30;
+      background: rgba(243, 244, 246, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 10px 0;
+      margin-top: 4px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .sticky-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-link {
+      display: inline-block;
+      padding: 8px 14px;
+      margin-right: 6px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .tab-link:hover { background: #e8ecf2; }
+
+    .report-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 14px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 112px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.35px;
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--sec);
+      margin-top: 3px;
+    }
+
+    .car-title {
+      font-size: 25px;
+      font-weight: 800;
+      margin: 0 0 8px 0;
+      letter-spacing: -0.4px;
+    }
+
+    .id-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .ru-plate {
+      display: inline-flex;
+      align-items: stretch;
+      border: 1.5px solid #1c1c1c;
+      border-radius: 6px;
+      background: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      overflow: hidden;
+      line-height: 1;
+    }
+    .ru-plate-main { padding: 5px 8px; letter-spacing: 0.6px; }
+    .ru-plate-reg {
+      border-left: 1.5px solid #1c1c1c;
+      padding: 3px 6px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #fafafa;
+    }
+    .ru-plate-reg small { font-size: 7px; font-weight: 700; color: #555; margin-top: 1px; }
+
+    .vin-pill {
+      background: var(--soft);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .spec-box {
+      background: var(--soft);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+    }
+
+    .spec-k { font-size: 12px; color: var(--sec); margin-bottom: 2px; }
+    .spec-v { font-size: 14.5px; font-weight: 700; word-break: break-word; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sum-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--soft);
+      border-radius: 14px;
+      padding: 14px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .sum-item:hover { background: #eceff4; }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .dot.green { background: var(--green); box-shadow: 0 0 0 4px var(--green-bg); }
+    .dot.orange { background: var(--orange); box-shadow: 0 0 0 4px var(--orange-bg); }
+    .dot.red { background: var(--red); box-shadow: 0 0 0 4px var(--red-bg); }
+
+    .sum-t { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .sum-d { font-size: 13px; color: var(--sec); }
+
+    .row-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .row-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .row-left { display: flex; align-items: flex-start; gap: 12px; }
+
+    .ico {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .ico.ok { background: var(--green-bg); color: var(--green); }
+    .ico.warn { background: var(--orange-bg); color: var(--orange); }
+    .ico.bad { background: var(--red-bg); color: var(--red); }
+
+    .row-name { font-size: 15px; font-weight: 700; }
+    .row-desc { font-size: 13px; color: var(--sec); margin-top: 2px; }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge.ok { background: var(--green-bg); color: var(--green); }
+    .badge.warn { background: var(--orange-bg); color: #b86b00; }
+    .badge.bad { background: var(--red-bg); color: var(--red); }
+
+    .car-scheme-wrap {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 16px;
+      align-items: center;
+      background: var(--soft);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .scheme-svg {
+      width: 100%;
+      max-width: 185px;
+      margin: 0 auto;
+      display: block;
+    }
+
+    .car-part {
+      fill: #e3e7ee;
+      stroke: #9aa2b1;
+      stroke-width: 1.5;
+      transition: fill .2s;
+    }
+    .car-part.hit { fill: #ff9500; stroke: #c97300; }
+    .car-part.severe { fill: #ff3b30; stroke: #b81d13; }
+
+    .event-box {
+      background: var(--soft);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 10px;
+      border-left: 4px solid var(--line);
+    }
+    .event-box.bad { border-left-color: var(--red); background: #fff8f8; }
+    .event-box.warn { border-left-color: var(--orange); background: #fffbf3; }
+    .event-box.info { border-left-color: var(--blue); }
+
+    .ev-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .ev-date { font-size: 13px; font-weight: 700; color: var(--sec); }
+    .ev-title { font-size: 15.5px; font-weight: 800; margin-bottom: 5px; }
+    .ev-text { font-size: 13.5px; color: var(--text); }
+
+    .cost-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .cost-chip {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .chart-box {
+      background: var(--soft);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+    .chart-cols {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      min-height: 150px;
+      padding-top: 22px;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 60px;
+      flex: 1;
+    }
+    .bar-top { font-size: 11px; font-weight: 700; margin-bottom: 5px; white-space: nowrap; }
+    .bar-fill {
+      width: 28px;
+      border-radius: 7px 7px 3px 3px;
+      background: var(--green);
+      min-height: 14px;
+    }
+    .bar-fill.drop { background: var(--red); }
+    .bar-bot { font-size: 11px; color: var(--sec); margin-top: 6px; text-align: center; }
+
+    .owner-block { margin-top: 16px; }
+    .owner-banner {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .owner-banner-title { font-size: 15px; font-weight: 800; }
+    .owner-banner-sub { font-size: 12.5px; color: var(--sec); font-weight: 600; }
+
+    .tl {
+      margin-left: 14px;
+      padding-left: 20px;
+      border-left: 2px solid var(--line);
+      margin-top: 10px;
+    }
+    .tl-node { position: relative; padding-bottom: 13px; }
+    .tl-node:last-child { padding-bottom: 2px; }
+    .tl-pin {
+      position: absolute;
+      left: -26px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px var(--line);
+    }
+    .tl-pin.green { background: var(--green); }
+    .tl-pin.orange { background: var(--orange); }
+    .tl-pin.red { background: var(--red); }
+    .tl-d { font-size: 12px; color: var(--sec); font-weight: 600; }
+    .tl-t { font-size: 14px; font-weight: 700; }
+    .tl-s { font-size: 13px; color: var(--sec); }
+
+    .form-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sec);
+      margin-bottom: 5px;
+    }
+
+    .chk-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .chk-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--soft);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chk-label input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+
+    .ceiling-box {
+      background: var(--soft);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .ceiling-box span { font-size: 13.5px; color: var(--sec); font-weight: 600; }
+    .ceiling-box strong { font-size: 22px; color: var(--green); }
+
+    details { margin-top: 12px; }
+    summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--blue); }
+    pre {
+      background: #141820;
+      color: #d8e4ff;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+
+    .diag-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .diag-row:last-child { border-bottom: none; }
+
+    @media (max-width: 640px) {
+      .search-grid { grid-template-columns: 1fr; }
+      .specs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary-grid, .form-2, .chk-list, .car-scheme-wrap { grid-template-columns: 1fr; }
+      .car-title { font-size: 21px; }
+    }
+
+    @media print {
+      .topbar, .search-box, .sticky-tabs, .no-print, details { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .wrap { width: 100%; }
+      .report-card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-logo">А</span>
+        <span>АвтоОтчёт <span style="color:var(--sec); font-weight:600;">· Trade-In</span></span>
+      </div>
+      <div class="balance-pill" id="balancePill">Баланс API: <b>—</b></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="search-box">
+      <h1 class="search-title">Проверка истории автомобиля</h1>
+      <div class="search-sub">Введите госномер, VIN (17 знаков) или номер кузова — отчёт сформируется в формате Автотеки</div>
+
+      <div class="search-grid">
+        <input id="queryInput" placeholder="А000АА 126 или X7TEST00000000001" style="text-transform:uppercase" autocomplete="off">
+        <button id="btnRun" class="btn-primary" onclick="runFullReport()">Проверить</button>
+        <button type="button" class="btn-soft" onclick="runTestDemo()">Тест (0 ₽)</button>
+      </div>
+
+      <div class="mode-bar">
+        <div class="mode-pills">
+          <button type="button" id="mFull" class="m-pill active" onclick="setMode('full')">Полный отчёт (все базы)</button>
+          <button type="button" id="mExp" class="m-pill" onclick="setMode('express')">Быстрый фильтр (9 баз)</button>
+        </div>
+        <div id="costLabel" style="font-size:12.5px; color:var(--sec); font-weight:600;"></div>
+      </div>
+
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+
+    <nav id="stickyTabs" class="sticky-tabs">
+      <a class="tab-link" href="#sec-highlights">Главное</a>
+      <a class="tab-link" href="#sec-legal">Юр. чистота</a>
+      <a class="tab-link" href="#sec-dtp">ДТП и расчёты</a>
+      <a class="tab-link" href="#sec-mileage">Пробег</a>
+      <a class="tab-link" href="#sec-timeline">История эксплуатации</a>
+      <a class="tab-link" href="#sec-offers">Объявления и цена</a>
+      <a class="tab-link" href="#sec-owner">Собственник (ФССП)</a>
+      <a class="tab-link" href="#sec-buyout">Оценка Trade-In</a>
+    </nav>
+
+    <div id="reportContainer" style="display:none;">
+      <section class="report-card" id="sec-hero"></section>
+      <section class="report-card" id="sec-highlights"></section>
+      <section class="report-card" id="sec-legal"></section>
+      <section class="report-card" id="sec-dtp"></section>
+      <section class="report-card" id="sec-mileage"></section>
+      <section class="report-card" id="sec-timeline"></section>
+      <section class="report-card" id="sec-offers"></section>
+    </div>
+
+    <section class="report-card" id="sec-owner">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Проверка собственника (ФССП и штрафы)</h2>
+          <div class="card-sub">Проверка продавца по базе судебных приставов и неоплаченным штрафам ГИС ГМП</div>
+        </div>
+      </div>
+
+      <div class="form-2">
+        <div class="field">
+          <label for="ownerFio">ФИО собственника (полностью)</label>
+          <input id="ownerFio" placeholder="Иванов Иван Иванович">
+        </div>
+        <div class="field">
+          <label for="ownerBirth">Дата рождения</label>
+          <input id="ownerBirth" placeholder="15.04.1985">
+        </div>
+        <div class="field">
+          <label for="ownerRegion">Код региона (напр. 26)</label>
+          <input id="ownerRegion" type="number" placeholder="26">
+        </div>
+        <div class="field">
+          <label for="ownerInn">Или ИНН (физлица / юрлица)</label>
+          <input id="ownerInn" type="number" placeholder="10 или 12 цифр">
+        </div>
+        <div class="field">
+          <label for="ownerSts">Номер СТС (подтянется сам или вручную)</label>
+          <input id="ownerSts" placeholder="9912345678" style="text-transform:uppercase">
+        </div>
+        <div class="field">
+          <label for="ownerPhone">Телефон продавца</label>
+          <input id="ownerPhone" type="tel" placeholder="+7">
+        </div>
+      </div>
+
+      <button id="btnOwner" class="btn-blue-soft no-print" style="width:100%;" onclick="runOwnerCheck()">
+        Проверить собственника по ФССП и штрафам
+      </button>
+
+      <div id="ownerResultBox" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="report-card" id="sec-buyout">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Осмотр на площадке и расчёт выкупа</h2>
+          <div class="card-sub">Чек-лист оценщика, расчёт потолка цены и выгрузка в PDF / мессенджер</div>
+        </div>
+      </div>
+
+      <div class="chk-list">
+        <label class="chk-label"><input type="checkbox"> Кузов и ЛКП (толщиномер)</label>
+        <label class="chk-label"><input type="checkbox"> Лонжероны, стойки, подушки</label>
+        <label class="chk-label"><input type="checkbox"> VIN и номер ДВС сверены</label>
+        <label class="chk-label"><input type="checkbox"> Двигатель (течи / работа / эндоскоп)</label>
+        <label class="chk-label"><input type="checkbox"> КПП и полный привод</label>
+        <label class="chk-label"><input type="checkbox"> Подвеска, рулевое, тормоза</label>
+        <label class="chk-label"><input type="checkbox"> Компьютерная диагностика (ЭБУ)</label>
+        <label class="chk-label"><input type="checkbox"> Салон, климат, резина, 2 ключа</label>
+      </div>
+
+      <div class="form-2">
+        <div class="field">
+          <label for="calcMarket">Средний рынок, ₽</label>
+          <input id="calcMarket" type="number" placeholder="1500000" oninput="recalcBuyout()">
+        </div>
+        <div class="field">
+          <label for="calcRepair">Вложения / ремонт, ₽</label>
+          <input id="calcRepair" type="number" placeholder="50000" oninput="recalcBuyout()">
+        </div>
+        <div class="field">
+          <label for="calcMargin">Маржа выкупа, ₽</label>
+          <input id="calcMargin" type="number" value="100000" oninput="recalcBuyout()">
+        </div>
+        <div class="field">
+          <label for="calcSellerPrice">Просит продавец, ₽</label>
+          <input id="calcSellerPrice" type="number" placeholder="1400000">
+        </div>
+      </div>
+
+      <div class="ceiling-box">
+        <span>Рекомендуемый потолок выкупа:</span>
+        <strong id="calcMaxPrice">—</strong>
+      </div>
+
+      <div class="form-2">
+        <div class="field">
+          <label for="decisionSelect">Решение по автомобилю</label>
+          <select id="decisionSelect">
+            <option value="">Не принято</option>
+            <option>Рекомендован к выкупу</option>
+            <option>Выкуп с дисконтом</option>
+            <option>Требуется доп. проверка</option>
+            <option>Отказ от выкупа</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="agreedPrice">Согласованная цена выкупа, ₽</label>
+          <input id="agreedPrice" type="number" placeholder="Введите сумму">
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label for="appraiserNotes">Замечания оценщика</label>
+        <textarea id="appraiserNotes" rows="3" placeholder="Окрасы, дефекты, торг..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;" class="no-print">
+        <button type="button" class="btn-primary" onclick="window.print()">Сохранить в PDF / Печать</button>
+        <button type="button" class="btn-blue-soft" onclick="copyTelegramSummary()">Скопировать сводку</button>
+        <button type="button" class="btn-soft" onclick="resetAll()">Новый отчёт</button>
+      </div>
+    </section>
+
+    <section class="report-card no-print" id="sec-diag" style="display:none;"></section>
+  </div>
+
+<script>
+  let currentMode = 'full';
+  let reportState = null;
+  let pendingTaskId = null;
+  let lastIdParam = null;
+  let pollInterval = null;
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const val = id => (document.getElementById(id)?.value || '').trim();
+
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  function fmtNum(n) {
+    if (n === null || n === undefined || n === '') return '—';
+    const num = Number(n);
+    return Number.isFinite(num) ? Math.round(num).toLocaleString('ru-RU') : String(n);
+  }
+
+  function formatRangeRub(v) {
+    if (!v) return '';
+    if (typeof v === 'number') return fmtNum(v) + ' ₽';
+    if (typeof v === 'string') return v.includes('₽') ? v : v + ' ₽';
+    if (typeof v === 'object') {
+      const min = v.min ?? v.from;
+      const max = v.max ?? v.to;
+      if (min && max && min !== max) return `${fmtNum(min)} – ${fmtNum(max)} ₽`;
+      if (min || max) return `${fmtNum(min || max)} ₽`;
+    }
+    return '';
+  }
+
+  function formatDuration(fromStr, toStr) {
+    if (!fromStr) return '';
+    const d1 = new Date(fromStr);
+    const d2 = toStr ? new Date(toStr) : new Date();
+    if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return '';
+    const months = Math.max(1, (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth()));
+    const y = Math.floor(months / 12);
+    const m = months % 12;
+    return [y ? `${y} г.` : '', m ? `${m} мес.` : ''].filter(Boolean).join(' ');
+  }
+
+  function renderRuPlateHtml(plate) {
+    if (!plate) return '';
+    const clean = plate.toUpperCase().replace(/\s+/g, '');
+    const m = clean.match(/^([АВЕКМНОРСТУХABEKMHOPCTYX]\d{3}[АВЕКМНОРСТУХABEKMHOPCTYX]{2})(\d{2,3})$/);
+    if (!m) return `<span class="ru-plate"><span class="ru-plate-main">${esc(clean)}</span></span>`;
+    return `<span class="ru-plate"><span class="ru-plate-main">${esc(m[1])}</span><span class="ru-plate-reg">${esc(m[2])}<small>RUS</small></span></span>`;
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('mFull').classList.toggle('active', mode === 'full');
+    document.getElementById('mExp').classList.toggle('active', mode === 'express');
+  }
+
+  function normalizeLatin(str) {
+    const map = { 'А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','О':'O','Р':'P','С':'C','Т':'T','У':'Y','Х':'X' };
+    return str.toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, c => map[c] || c);
+  }
+
+  function detectInput(raw) {
+    const clean = raw.toUpperCase().replace(/[\s-]/g, '');
+    if (/^[АВЕКМНОРСТУХABEKMHOPCTYX]\d{3}[АВЕКМНОРСТУХABEKMHOPCTYX]{2}\d{2,3}$/i.test(clean) ||
+        /^[АВЕКМНОРСТУХABEKMHOPCTYX]{2}\d{3}\d{2,3}$/i.test(clean)) {
+      return { kind: 'plate', value: clean };
+    }
+    const lat = normalizeLatin(clean);
+    if (/^[A-HJ-NPR-Z0-9]{17}$/.test(lat)) {
+      return { kind: 'vin', value: lat };
+    }
+    return { kind: 'body', value: normalizeLatin(raw.toUpperCase().replace(/\s+/g, '')) };
+  }
+
+  function getRecords(obj, keys = []) {
+    if (!obj || typeof obj !== 'object') return [];
+    const listKeys = [...keys, 'records', 'items', 'list', 'events', 'accidents', 'data'];
+    for (const k of listKeys) {
+      if (Array.isArray(obj[k])) return obj[k];
+      if (obj.data && typeof obj.data === 'object' && Array.isArray(obj.data[k])) return obj.data[k];
+    }
+    for (const v of Object.values(obj)) {
+      if (Array.isArray(v) && v.length > 0 && typeof v[0] === 'object') return v;
+    }
+    return [];
+  }
+
+  function getCharged(resp) {
+    if (!resp || !resp.billing) return 0;
+    return Number(resp.billing.charged ?? resp.billing.cost ?? 0) || 0;
+  }
+
+  async function apiCall(method, params = {}, isPost = false) {
+    const url = new URL('/api/avtovincod', window.location.origin);
+    url.searchParams.set('method', method);
+
+    const opts = { method: isPost ? 'POST' : 'GET' };
+    if (isPost) {
+      const form = new URLSearchParams();
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== null && String(v).trim() !== '') form.set(k, String(v).trim());
+      }
+      opts.headers = { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' };
+      opts.body = form.toString();
+    } else {
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== null && String(v).trim() !== '') url.searchParams.set(k, String(v).trim());
+      }
+    }
+
+    const res = await fetch(url.toString(), opts);
+    const data = await res.json();
+    if (data?.billing?.balance !== undefined) {
+      document.getElementById('balancePill').innerHTML = `Баланс API: <b>${data.billing.balance} ₽</b>`;
+    }
+    return data;
+  }
+
+  async function runBatch(tasks, onStep) {
+    const out = {};
+    const step = 4;
+    for (let i = 0; i < tasks.length; i += step) {
+      const slice = tasks.slice(i, i + step);
+      if (onStep) onStep(Math.min(i + slice.length, tasks.length), tasks.length);
+      await Promise.all(slice.map(async t => {
+        out[t.key] = await apiCall(t.ep, t.p);
+      }));
+      if (i + step < tasks.length) await sleep(350);
+    }
+    return out;
+  }
+
+  function runTestDemo() {
+    document.getElementById('queryInput').value = 'X7TEST00000000001';
+    runFullReport();
+  }
+
+  function startRtPoll(taskId, idParam) {
+    if (pollInterval) clearInterval(pollInterval);
+    let tries = 0;
+    pollInterval = setInterval(async () => {
+      tries++;
+      if (!pendingTaskId || tries > 14) {
+        clearInterval(pollInterval);
+        return;
+      }
+      const r = await apiCall('accidents-rt', { task: taskId, ...idParam });
+      if (reportState) reportState.api.accidentsRt = r;
+      if (r && (r.status === 'done' || r.success === 0 || Array.isArray(r.records))) {
+        if (r.status === 'done' || r.success === 0) {
+          pendingTaskId = null;
+          clearInterval(pollInterval);
+        }
+        renderAutotekaReport(reportState);
+      }
+    }, 15000);
+  }
+
+  async function manualRefreshRt() {
+    if (!pendingTaskId || !reportState) return;
+    const btn = document.getElementById('btnRtManual');
+    if (btn) { btn.disabled = true; btn.textContent = 'Проверяем ГИБДД...'; }
+    const r = await apiCall('accidents-rt', { task: pendingTaskId, ...(lastIdParam || {}) });
+    reportState.api.accidentsRt = r;
+    if (r.status === 'done' || r.success === 0) pendingTaskId = null;
+    renderAutotekaReport(reportState);
+  }
+
+  async function runFullReport() {
+    const raw = val('queryInput');
+    if (!raw) {
+      alert('Введите госномер, VIN или номер кузова');
+      return;
+    }
+
+    if (pollInterval) clearInterval(pollInterval);
+    pendingTaskId = null;
+
+    const btn = document.getElementById('btnRun');
+    const bar = document.getElementById('progressBar');
+    btn.disabled = true;
+    btn.textContent = 'Формируем отчёт...';
+    bar.style.display = 'block';
+    bar.style.background = 'var(--blue-soft)';
+    bar.style.color = '#005b99';
+    bar.textContent = '1/3 · Определяем VIN, госномер и данные СТС...';
+
+    let totalCost = 0;
+
+    try {
+      const parsed = detectInput(raw);
+      let vin = parsed.kind === 'vin' ? parsed.value : '';
+      let body = parsed.kind === 'body' ? parsed.value : '';
+      let plate = parsed.kind === 'plate' ? parsed.value : '';
+      let gosData = null;
+      let vin2gosData = null;
+
+      if (parsed.kind === 'plate') {
+        gosData = await apiCall('gos2vin', { plate });
+        totalCost += getCharged(gosData);
+        if (gosData.success === 0 && gosData.error) throw new Error(gosData.error);
+
+        vin = gosData.vin || gosData.data?.vin || '';
+        body = gosData.bodyNumber || gosData.body || gosData.data?.bodyNumber || '';
+        const stsObj = gosData.sts || gosData.data?.sts;
+        if (stsObj) {
+          const stsStr = typeof stsObj === 'string' ? stsObj : [stsObj.series, stsObj.number].filter(Boolean).join('');
+          if (stsStr) document.getElementById('ownerSts').value = stsStr;
+        }
+      }
+
+      if (!vin && !body) {
+        throw new Error('Не удалось определить VIN или номер кузова по госномеру.');
+      }
+
+      const isBody = !vin && Boolean(body);
+      const idParam = isBody ? { body } : { vin };
+      lastIdParam = idParam;
+
+      if (!plate && !isBody) {
+        vin2gosData = await apiCall('vin2gos', idParam);
+        totalCost += getCharged(vin2gosData);
+        const p = vin2gosData?.plate || vin2gosData?.regNumber || vin2gosData?.data?.plate;
+        if (p) plate = String(p).toUpperCase().replace(/[\s-]/g, '');
+      }
+
+      const euroParams = plate ? { ...idParam, plate } : idParam;
+      const rtPromise = apiCall('accidents-rt', idParam);
+
+      const tasks = currentMode === 'express'
+        ? [
+            { key: 'score', label: 'ГИБДД ограничения/розыск (score)', ep: isBody ? 'score-body' : 'score', p: idParam },
+            { key: 'reg', label: 'Регистрация ГИБДД (vin)', ep: isBody ? 'body' : 'vin', p: idParam },
+            { key: 'pledge', label: 'Залоги ФНП (pledge)', ep: 'pledge', p: idParam },
+            { key: 'lizing', label: 'Лизинг (lizing)', ep: 'lizing', p: idParam },
+            { key: 'accArchive', label: 'Архив ДТП (accidents)', ep: 'accidents', p: idParam },
+            { key: 'euro', label: 'Европротокол (europrotocol)', ep: 'europrotocol', p: euroParams },
+            { key: 'hidden', label: 'Скрытые ДТП и расчёты ремонта (hidden-damage)', ep: 'hidden-damage', p: idParam },
+            { key: 'probeg', label: 'Пробеги ЕАИСТО (probeg)', ep: 'probeg', p: idParam }
+          ]
+        : [
+            { key: 'score', label: 'ГИБДД ограничения/розыск (score)', ep: isBody ? 'score-body' : 'score', p: idParam },
+            { key: 'reg', label: 'Регистрация ГИБДД (vin)', ep: isBody ? 'body' : 'vin', p: idParam },
+            { key: 'decode', label: 'Расшифровка VIN (decode)', ep: 'decode', p: idParam },
+            { key: 'pledge', label: 'Залоги ФНП (pledge)', ep: 'pledge', p: idParam },
+            { key: 'lizing', label: 'Лизинг (lizing)', ep: 'lizing', p: idParam },
+            { key: 'elpts', label: 'ЭПТС (elpts)', ep: 'elpts', p: idParam },
+            { key: 'customs', label: 'Таможня ФТС (customs)', ep: isBody ? 'customs-fts' : 'customs', p: idParam },
+            { key: 'accArchive', label: 'Архив ДТП (accidents)', ep: 'accidents', p: idParam },
+            { key: 'euro', label: 'Европротокол (europrotocol)', ep: 'europrotocol', p: euroParams },
+            { key: 'hidden', label: 'Скрытые ДТП и расчёты ремонта (hidden-damage)', ep: 'hidden-damage', p: idParam },
+            { key: 'probeg', label: 'Пробеги ЕАИСТО (probeg)', ep: 'probeg', p: idParam },
+            { key: 'offers', label: 'Объявления (offers)', ep: 'offers', p: idParam },
+            { key: 'price', label: 'Рыночная цена (price)', ep: 'price', p: idParam },
+            { key: 'service', label: 'Сервис (service)', ep: 'service', p: idParam },
+            { key: 'recalls', label: 'Отзывные кампании (recalls)', ep: 'recalls', p: idParam },
+            { key: 'osago', label: 'ОСАГО текущее (osago)', ep: 'osago', p: plate ? { plate, ...idParam } : idParam },
+            { key: 'osagoHist', label: 'ОСАГО история (osago-history)', ep: 'osago-history', p: idParam },
+            { key: 'taxi', label: 'Такси (taxi)', ep: 'taxi', p: plate ? { plate } : idParam },
+            { key: 'sharing', label: 'Каршеринг (sharing)', ep: 'sharing', p: plate ? { plate } : idParam },
+            { key: 'plates', label: 'История номеров (plate-history)', ep: 'plate-history', p: idParam },
+            { key: 'autopark', label: 'Номер ДВС (autopark)', ep: 'autopark', p: idParam },
+            { key: 'lawsuits', label: 'Суды (lawsuits)', ep: 'lawsuits', p: idParam },
+            { key: 'prosCons', label: 'Плюсы и минусы (pros-cons)', ep: 'pros-cons', p: idParam }
+          ];
+
+      const batch = await runBatch(tasks, (done, all) => {
+        bar.textContent = `2/3 · Собираем данные из реестров (${done} из ${all})...`;
+      });
+
+      let accRt = await rtPromise;
+      if (accRt && accRt.taskId && accRt.status !== 'done' && accRt.success !== 0) {
+        bar.textContent = '3/3 · Ждём ответ базы ДТП ГИБДД (15 сек)...';
+        await sleep(15000);
+        accRt = await apiCall('accidents-rt', { task: accRt.taskId, ...idParam });
+      }
+
+      const api = { gos2vin: gosData, vin2gos: vin2gosData, accidentsRt: accRt, ...batch };
+      Object.values(api).forEach(r => { totalCost += getCharged(r); });
+
+      const fsspRestrict = [];
+      const restrictions = getRecords(api.score, ['restrictions', 'restrict']);
+      const ipSet = new Set();
+      restrictions.forEach(r => { if (r.enforcement_number) ipSet.add(String(r.enforcement_number).trim()); });
+      (JSON.stringify(api.score || {}).match(/\d{3,8}\/\d{2}\/\d{5}-ИП/g) || []).forEach(ip => ipSet.add(ip));
+
+      for (const ipNum of [...ipSet].slice(0, 5)) {
+        const fResp = await apiCall('enforcement', { number: ipNum });
+        totalCost += getCharged(fResp);
+        fsspRestrict.push({ ipNum, data: fResp });
+      }
+
+      if (accRt && accRt.taskId && accRt.status !== 'done' && accRt.success !== 0) {
+        pendingTaskId = accRt.taskId;
+        startRtPoll(accRt.taskId, idParam);
+      }
+
+      reportState = { vin, body, plate, api, fsspRestrict, tasks, totalCost, generatedAt: new Date() };
+      renderAutotekaReport(reportState);
+
+      bar.style.display = 'none';
+      document.getElementById('costLabel').textContent = `Списано за отчёт: ${totalCost.toFixed(2)} ₽`;
+    } catch (err) {
+      bar.style.background = 'var(--red-bg)';
+      bar.style.color = 'var(--red)';
+      bar.textContent = 'Ошибка: ' + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Проверить';
+    }
+  }
+
+  function detectDamagedParts(texts) {
+    const full = texts.join(' ').toLowerCase();
+    const hits = new Set();
+    if (/передн.*бампер|бампер.*передн|передн.*част/.test(full)) hits.add('front-bumper');
+    if (/задн.*бампер|бампер.*задн|задн.*част/.test(full)) hits.add('rear-bumper');
+    if (/капот/.test(full)) hits.add('hood');
+    if (/крыш/.test(full)) hits.add('roof');
+    if (/багажник|пятая дверь|крышка багаж/.test(full)) hits.add('trunk');
+    if (/лобов/.test(full)) hits.add('windshield');
+    if (/крыло.*передн.*лев|лев.*передн.*крыл|левая сторона|левый бок/.test(full)) hits.add('fl-fender');
+    if (/крыло.*передн.*прав|прав.*передн.*крыл|правая сторона|правый бок/.test(full)) hits.add('fr-fender');
+    if (/дверь.*передн.*лев|лев.*передн.*двер|левая сторона|левый бок/.test(full)) hits.add('fl-door');
+    if (/дверь.*передн.*прав|прав.*передн.*двер|правая сторона|правый бок/.test(full)) hits.add('fr-door');
+    if (/дверь.*задн.*лев|лев.*задн.*двер|левая сторона|левый бок/.test(full)) hits.add('rl-door');
+    if (/дверь.*задн.*прав|прав.*задн.*двер|правая сторона|правый бок/.test(full)) hits.add('rr-door');
+    if (/крыло.*задн.*лев|лев.*задн.*крыл|левая сторона|левый бок/.test(full)) hits.add('rl-fender');
+    if (/крыло.*задн.*прав|прав.*задн.*крыл|правая сторона|правый бок/.test(full)) hits.add('rr-fender');
+    return hits;
+  }
+
+  function renderCarSchemeSvg(hits) {
+    const cls = id => hits.has(id) ? 'car-part hit' : 'car-part';
+    return `
+      <svg class="scheme-svg" viewBox="0 0 180 340" xmlns="http://www.w3.org/2000/svg">
+        <path class="${cls('front-bumper')}" d="M38,24 Q90,8 142,24 L136,42 Q90,32 44,42 Z"/>
+        <path class="${cls('hood')}" d="M44,44 Q90,34 136,44 L132,96 L48,96 Z"/>
+        <path class="${cls('windshield')}" d="M48,99 L132,99 L126,128 L54,128 Z"/>
+        <rect class="${cls('roof')}" x="54" y="131" width="72" height="92" rx="8"/>
+        <path class="car-part" d="M54,226 L126,226 L132,252 L48,252 Z"/>
+        <path class="${cls('trunk')}" d="M48,255 L132,255 L136,294 Q90,302 44,294 Z"/>
+        <path class="${cls('rear-bumper')}" d="M44,296 Q90,304 136,296 L142,314 Q90,328 38,314 Z"/>
+        <path class="${cls('fl-fender')}" d="M26,44 L42,44 L46,102 L26,102 Z"/>
+        <path class="${cls('fl-door')}" d="M26,105 L51,105 L51,176 L26,176 Z"/>
+        <path class="${cls('rl-door')}" d="M26,179 L51,179 L51,246 L26,246 Z"/>
+        <path class="${cls('rl-fender')}" d="M26,249 L46,249 L42,294 L26,294 Z"/>
+        <path class="${cls('fr-fender')}" d="M138,44 L154,44 L154,102 L134,102 Z"/>
+        <path class="${cls('fr-door')}" d="M129,105 L154,105 L154,176 L129,176 Z"/>
+        <path class="${cls('rr-door')}" d="M129,179 L154,179 L154,246 L129,246 Z"/>
+        <path class="${cls('rr-fender')}" d="M134,249 L154,249 L154,294 L138,294 Z"/>
+      </svg>
+    `;
+  }
+
+  function renderAutotekaReport(st) {
+    const { vin, body, plate, api, fsspRestrict, tasks } = st;
+    const veh = api.reg?.vehicle || api.score?.record || api.score?.vehicle || api.decode || api.gos2vin || {};
+
+    const title = [veh.brand || veh.marka, veh.model].filter(Boolean).join(' ') || 'Автомобиль';
+    const year = veh.year ? `, ${veh.year} г.` : '';
+    const displayId = vin || body || '—';
+
+    if (veh.sts && !val('ownerSts')) {
+      const s = typeof veh.sts === 'string' ? veh.sts : [veh.sts.series, veh.sts.number].filter(Boolean).join('');
+      if (s) document.getElementById('ownerSts').value = s;
+    }
+
+    const priceObj = api.price?.price || api.price?.data?.price || api.price || {};
+    const mAvg = priceObj.average || priceObj.avg;
+    const mMin = priceObj.min;
+    const mMax = priceObj.max;
+    if (mAvg && !val('calcMarket')) {
+      document.getElementById('calcMarket').value = Math.round(Number(mAvg));
+      recalcBuyout();
+    }
+
+    const restrictions = getRecords(api.score, ['restrictions', 'restrict']);
+    const wanted = getRecords(api.score, ['searches', 'wanted', 'search']);
+    const isRestricted = restrictions.length > 0 || api.score?.status?.restricted === true;
+    const isWanted = wanted.length > 0 || api.score?.status?.wanted === true || api.score?.status?.spec_wanted === true;
+
+    const pledges = getRecords(api.pledge, ['pledges', 'notifications']);
+    const isPledged = pledges.length > 0 || api.pledge?.status === 'active' || Number(api.pledge?.active_count || 0) > 0;
+
+    const leasings = getRecords(api.lizing, ['contracts', 'leases', 'lizing']);
+    const isLeased = leasings.length > 0 || api.lizing?.found === true;
+
+    const lawsuits = getRecords(api.lawsuits, ['cases', 'lawsuits']);
+
+    const rtDtp = getRecords(api.accidentsRt, ['records', 'accidents']);
+    const archDtp = getRecords(api.accArchive, ['records', 'accidents']);
+    const hiddenEvents = getRecords(api.hidden, ['events', 'records', 'items']);
+    const euroDtp = getRecords(api.euro, ['items', 'records', 'accidents']);
+    const rtPending = api.accidentsRt?.status === 'pending' || api.accidentsRt?.status === 'processing';
+    const dtpTotalCount = Math.max(rtDtp.length, archDtp.length) + hiddenEvents.length + euroDtp.length;
+
+    const damageTexts = [];
+    rtDtp.forEach(a => { if (a.damage) damageTexts.push(typeof a.damage === 'string' ? a.damage : JSON.stringify(a.damage)); });
+    archDtp.forEach(a => { if (a.damage) damageTexts.push(typeof a.damage === 'string' ? a.damage : JSON.stringify(a.damage)); });
+    hiddenEvents.forEach(ev => {
+      if (Array.isArray(ev.works)) {
+        ev.works.forEach(w => {
+          if (w.name) damageTexts.push(w.name);
+          if (Array.isArray(w.items)) damageTexts.push(w.items.join(' '));
+        });
+      }
+      if (ev.description || ev.damage) damageTexts.push(String(ev.description || ev.damage));
+    });
+    const hitParts = detectDamagedParts(damageTexts);
+
+    const eaistoList = getRecords(api.probeg, ['records', 'mileages', 'inspections', 'cards']).map(m => ({
+      date: m.date || '',
+      km: Number(m.car_mileage ?? m.mileage ?? m.value ?? 0),
+      src: m.cardNumber ? `Техосмотр ДК №${m.cardNumber}` : 'Техосмотр ЕАИСТО'
+    }));
+    const offerList = getRecords(api.offers, ['records', 'offers', 'ads']);
+    const offerMileages = offerList.filter(o => Number(o.mileage) > 0).map(o => ({
+      date: o.date || o.createdAt || '',
+      km: Number(o.mileage),
+      src: 'Объявление о продаже'
+    }));
+    const calcMileages = hiddenEvents.filter(e => Number(e.mileage_km || e.mileage) > 0).map(e => ({
+      date: e.date || (e.year ? String(e.year) : ''),
+      km: Number(e.mileage_km || e.mileage),
+      src: 'Расчёт ремонта / страховое событие'
+    }));
+
+    const allMileages = [...eaistoList, ...offerMileages, ...calcMileages]
+      .filter(x => x.km > 0)
+      .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+    let mileageDrop = false;
+    for (let i = 1; i < allMileages.length; i++) {
+      if (allMileages[i].km < allMileages[i - 1].km) {
+        mileageDrop = true;
+        allMileages[i].isDrop = true;
+      }
+    }
+    const lastKm = allMileages.length ? allMileages[allMileages.length - 1].km : null;
+
+    const owners = getRecords(api.score, ['ownershipPeriods', 'periods']).length
+      ? getRecords(api.score, ['ownershipPeriods', 'periods'])
+      : getRecords(api.reg, ['ownershipPeriods', 'periods']);
+    const hasJurOwner = owners.some(o => String(o.personType || o.ownerType || '').toLowerCase().includes('юр'));
+
+    const taxiArr = getRecords(api.taxi, ['licenses', 'permits']);
+    const sharingArr = getRecords(api.sharing, ['uses', 'operators']);
+    const allOsago = [...getRecords(api.osago, ['policies']), ...getRecords(api.osagoHist, ['policies'])];
+    const osagoTaxi = allOsago.some(p => String(p.purpose || p.usePurpose || '').toLowerCase().includes('такси'));
+    const isTaxi = taxiArr.length > 0 || api.taxi?.found === true || api.gos2vin?.isTaxi === true || osagoTaxi;
+    const isSharing = sharingArr.length > 0 || api.sharing?.found === true;
+
+    const engineNum = api.autopark?.engineNumber || api.autopark?.engine_number || veh.engineNumber || '—';
+    const ptsText = veh.pts ? (typeof veh.pts === 'string' ? veh.pts : [veh.pts.series, veh.pts.number].filter(Boolean).join(' ')) : (api.elpts?.elptsNumber || '—');
+
+    document.getElementById('sec-hero').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+        <span style="font-size:12px; font-weight:700; color:var(--sec);">ОТЧЁТ ПО АВТОМОБИЛЮ · ${st.generatedAt.toLocaleString('ru-RU')}</span>
+        ${mAvg ? `<span class="badge ok">Рынок: ${fmtNum(mMin || mAvg)} — ${fmtNum(mMax || mAvg)} ₽</span>` : ''}
+      </div>
+      <h2 class="car-title">${esc(title)}${esc(year)}</h2>
+      <div class="id-strip">
+        ${renderRuPlateHtml(plate)}
+        <span class="vin-pill" title="Нажмите, чтобы скопировать VIN" onclick="navigator.clipboard.writeText('${esc(displayId)}')">${esc(displayId)}</span>
+        ${veh.recordStatus ? `<span class="badge ${veh.recordStatus === 'действующая' ? 'ok' : 'warn'}">Учёт: ${esc(veh.recordStatus)}</span>` : ''}
+      </div>
+      <div class="specs-grid">
+        <div class="spec-box"><div class="spec-k">Номер двигателя</div><div class="spec-v">${esc(String(engineNum))}</div></div>
+        <div class="spec-box"><div class="spec-k">Двигатель / Мощность</div><div class="spec-v">${esc([veh.engineVolume ? veh.engineVolume + ' см³' : '', veh.powerHp ? veh.powerHp + ' л.с.' : ''].filter(Boolean).join(' / ') || '—')}</div></div>
+        <div class="spec-box"><div class="spec-k">КПП / Привод</div><div class="spec-v">${esc([api.decode?.transmission, api.decode?.drive].filter(Boolean).join(' / ') || '—')}</div></div>
+        <div class="spec-box"><div class="spec-k">Цвет кузова</div><div class="spec-v">${esc(veh.color || '—')}</div></div>
+        <div class="spec-box"><div class="spec-k">ПТС / ЭПТС</div><div class="spec-v">${esc(ptsText)}</div></div>
+        <div class="spec-box"><div class="spec-k">Средняя цена рынка</div><div class="spec-v">${mAvg ? fmtNum(mAvg) + ' ₽' : '—'}</div></div>
+      </div>
+    `;
+
+    document.getElementById('sec-highlights').innerHTML = `
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Главное из отчёта</h2>
+          <div class="card-sub">Сводка ключевых проверок — нажмите, чтобы перейти к деталям</div>
+        </div>
+      </div>
+      <div class="summary-grid">
+        <a class="sum-item" href="#sec-legal">
+          <span class="dot ${(isRestricted || isWanted) ? 'red' : 'green'}"></span>
+          <div>
+            <div class="sum-t">Ограничения и розыск</div>
+            <div class="sum-d">${(isRestricted || isWanted)
+              ? [isRestricted ? `Запреты на рег. действия (${restrictions.length})` : '', isWanted ? 'В розыске!' : ''].filter(Boolean).join(', ')
+              : 'Ограничений и розыска не найдено'}</div>
+          </div>
+        </a>
+
+        <a class="sum-item" href="#sec-legal">
+          <span class="dot ${isPledged ? 'red' : (isLeased ? 'orange' : 'green')}"></span>
+          <div>
+            <div class="sum-t">Залог и лизинг</div>
+            <div class="sum-d">${isPledged ? 'Числится в залоге (ФНП)' : (isLeased ? 'Есть записи о лизинге' : 'В залоге и лизинге не числится')}</div>
+          </div>
+        </a>
+
+        <a class="sum-item" href="#sec-dtp">
+          <span class="dot ${dtpTotalCount > 0 ? 'red' : (rtPending ? 'orange' : 'green')}"></span>
+          <div>
+            <div class="sum-t">ДТП и расчёты ремонта</div>
+            <div class="sum-d">${dtpTotalCount > 0
+              ? `Найдено событий: ${dtpTotalCount} (ДТП: ${Math.max(rtDtp.length, archDtp.length)}, расчёты/евро: ${hiddenEvents.length + euroDtp.length})`
+              : (rtPending ? 'ГИБДД ещё формирует ответ...' : 'ДТП и расчётов ремонта не найдено')}</div>
+          </div>
+        </a>
+
+        <a class="sum-item" href="#sec-mileage">
+          <span class="dot ${mileageDrop ? 'red' : (allMileages.length ? 'green' : 'orange')}"></span>
+          <div>
+            <div class="sum-t">Пробег</div>
+            <div class="sum-d">${allMileages.length
+              ? `Последний: ${fmtNum(lastKm)} км · ${mileageDrop ? 'Обнаружена скрутка!' : 'Не скручен'}`
+              : 'Записей о пробеге не найдено'}</div>
+          </div>
+        </a>
+
+        <a class="sum-item" href="#sec-timeline">
+          <span class="dot ${owners.length > 3 || hasJurOwner ? 'orange' : 'green'}"></span>
+          <div>
+            <div class="sum-t">Владельцы по ПТС</div>
+            <div class="sum-d">${owners.length
+              ? `Всего: ${owners.length}${hasJurOwner ? ' (среди них юрлицо)' : ' (физлица)'}`
+              : 'Нет данных о периодах владения'}</div>
+          </div>
+        </a>
+
+        <a class="sum-item" href="#sec-legal">
+          <span class="dot ${(isTaxi || isSharing) ? 'red' : 'green'}"></span>
+          <div>
+            <div class="sum-t">Такси и каршеринг</div>
+            <div class="sum-d">${(isTaxi || isSharing)
+              ? [isTaxi ? 'Работа в такси' : '', isSharing ? 'Каршеринг' : ''].filter(Boolean).join(', ')
+              : 'Не использовался в такси и каршеринге'}</div>
+          </div>
+        </a>
+
+        <a class="sum-item" href="#sec-offers">
+          <span class="dot ${offerList.length ? 'orange' : 'green'}"></span>
+          <div>
+            <div class="sum-t">История объявлений</div>
+            <div class="sum-d">${offerList.length ? `Размещался в продаже: ${offerList.length} раз` : 'Публикаций о продаже не найдено'}</div>
+          </div>
+        </a>
+
+        <a class="sum-item" href="#sec-legal">
+          <span class="dot ${lawsuits.length ? 'orange' : 'green'}"></span>
+          <div>
+            <div class="sum-t">Суды и полисы ОСАГО</div>
+            <div class="sum-d">${lawsuits.length ? `Арбитражных дел: ${lawsuits.length}` : 'Судов нет'} · ОСАГО: ${allOsago.length}</div>
+          </div>
+        </a>
+      </div>
+    `;
+
+    const customsList = getRecords(api.customs, ['customs', 'declarations']);
+    const customsFound = customsList.length > 0 || api.customs?.found === true;
+    const elptsFound = api.elpts?.found === true || Boolean(api.elpts?.elptsNumber || api.elpts?.status);
+
+    document.getElementById('sec-legal').innerHTML = `
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Юридическая чистота</h2>
+          <div class="card-sub">Проверка по базам ГИБДД, ФНП, Федресурса, ФТС, РСА и арбитражных судов</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="row-item">
+          <div class="row-left">
+            <span class="ico ${isRestricted ? 'bad' : 'ok'}">${isRestricted ? '!' : '✓'}</span>
+            <div>
+              <div class="row-name">Ограничения на регистрационные действия</div>
+              <div class="row-desc">${isRestricted ? `Обнаружено запретов: ${restrictions.length}` : 'Ограничений на регистрацию в ГИБДД не найдено'}</div>
+            </div>
+          </div>
+          <span class="badge ${isRestricted ? 'bad' : 'ok'}">${isRestricted ? 'Есть запреты' : 'Чисто'}</span>
+        </div>
+
+        <div class="row-item">
+          <div class="row-left">
+            <span class="ico ${isWanted ? 'bad' : 'ok'}">${isWanted ? '!' : '✓'}</span>
+            <div>
+              <div class="row-name">Нахождение в розыске</div>
+              <div class="row-desc">${isWanted ? 'Автомобиль находится в розыске!' : 'В федеральном и межгосударственном розыске не числится'}</div>
+            </div>
+          </div>
+          <span class="badge ${isWanted ? 'bad' : 'ok'}">${isWanted ? 'В розыске' : 'Чисто'}</span>
+        </div>
+
+        <div class="row-item">
+          <div class="row-left">
+            <span class="ico ${isPledged ? 'bad' : 'ok'}">${isPledged ? '!' : '✓'}</span>
+            <div>
+              <div class="row-name">Реестр залогов (ФНП)</div>
+              <div class="row-desc">${isPledged ? 'Найдено действующее уведомление о залоге' : 'Залогов в реестре нотариата не найдено'}</div>
+            </div>
+          </div>
+          <span class="badge ${isPledged ? 'bad' : 'ok'}">${isPledged ? 'В залоге' : 'Чисто'}</span>
+        </div>
+
+        <div class="row-item">
+          <div class="row-left">
+            <span class="ico ${isLeased ? 'warn' : 'ok'}">${isLeased ? '!' : '✓'}</span>
+            <div>
+              <div class="row-name">Лизинг (Федресурс)</div>
+              <div class="row-desc">${isLeased ? `Найдены договоры лизинга (${leasings.length}) — проверьте закрытие` : 'Записей о лизинге не найдено'}</div>
+            </div>
+          </div>
+          <span class="badge ${isLeased ? 'warn' : 'ok'}">${isLeased ? 'Был лизинг' : 'Чисто'}</span>
+        </div>
+
+        <div class="row-item">
+          <div class="row-left">
+            <span class="ico ${(isTaxi || isSharing) ? 'bad' : 'ok'}">${(isTaxi || isSharing) ? '!' : '✓'}</span>
+            <div>
+              <div class="row-name">Работа в такси и каршеринге</div>
+              <div class="row-desc">${(isTaxi || isSharing) ? 'Обнаружены разрешения такси, каршеринг или такси в ОСАГО' : 'Разрешений такси и каршеринга не найдено'}</div>
+            </div>
+          </div>
+          <span class="badge ${(isTaxi || isSharing) ? 'bad' : 'ok'}">${(isTaxi || isSharing) ? 'Найдено' : 'Чисто'}</span>
+        </div>
+
+        <div class="row-item">
+          <div class="row-left">
+            <span class="ico ${lawsuits.length ? 'warn' : 'ok'}">${lawsuits.length ? '!' : '✓'}</span>
+            <div>
+              <div class="row-name">Арбитражные дела и суды</div>
+              <div class="row-desc">${lawsuits.length ? `Найдено судебных дел: ${lawsuits.length}` : 'Судебных споров по автомобилю не найдено'}</div>
+            </div>
+          </div>
+          <span class="badge ${lawsuits.length ? 'warn' : 'ok'}">${lawsuits.length ? `Дел: ${lawsuits.length}` : 'Чисто'}</span>
+        </div>
+
+        <div class="row-item">
+          <div class="row-left">
+            <span class="ico ok">✓</span>
+            <div>
+              <div class="row-name">ЭПТС и таможня (ФТС)</div>
+              <div class="row-desc">${elptsFound ? `ЭПТС: ${esc(api.elpts?.status || 'действующий')}` : 'Бумажный ПТС'} · ${customsFound ? 'Ввезён по декларации ФТС' : 'Без отметки о ввозе ФТС'}</div>
+            </div>
+          </div>
+          <span class="badge ok">${customsFound ? 'Ввоз ФТС' : 'РФ'}</span>
+        </div>
+
+        <div class="row-item">
+          <div class="row-left">
+            <span class="ico ${osagoTaxi ? 'warn' : 'ok'}">${osagoTaxi ? '!' : '✓'}</span>
+            <div>
+              <div class="row-name">Полисы ОСАГО (${allOsago.length})</div>
+              <div class="row-desc">${allOsago.length
+                ? allOsago.slice(0, 3).map(p => `${esc(p.insurer || p.company || 'СК')} (${esc(p.startDate || '?')} — ${esc(p.endDate || '?')}${p.purpose ? ', цель: ' + esc(p.purpose) : ''})`).join('; ')
+                : 'Записей о полисах ОСАГО не найдено'}</div>
+            </div>
+          </div>
+          <span class="badge ${osagoTaxi ? 'warn' : 'ok'}">${osagoTaxi ? 'Цель: Такси' : (allOsago.length ? 'Найдены' : 'Нет')}</span>
+        </div>
+      </div>
+
+      ${isRestricted ? `
+        <div style="margin-top:14px;">
+          ${restrictions.map(r => `
+            <div class="event-box bad">
+              <div class="ev-head">
+                <span class="ev-date">${esc(r.enforcement_date || r.date || 'Дата не указана')}</span>
+                ${r.enforcement_number ? `<span class="badge bad">${esc(r.enforcement_number)}</span>` : ''}
+              </div>
+              <div class="ev-title">${esc(r.restriction_name || r.type || 'Запрет на регистрационные действия')}</div>
+              <div class="ev-text">
+                Инициатор: <b>${esc(r.organization_name || r.initiator || r.region || '—')}</b><br>
+                ${r.reasons || r.reason ? `Основание: ${esc(r.reasons || r.reason)}` : ''}
+              </div>
+            </div>
+          `).join('')}
+          ${(fsspRestrict || []).map(f => {
+            const sum = f.data?.summary;
+            const procs = getRecords(f.data, ['proceedings']);
+            return `<div class="event-box warn">
+              <div class="ev-title">Причина запрета по ИП ${esc(f.ipNum)}</div>
+              <div class="ev-text">
+                ${sum ? `Сумма долга у приставов: <b>${fmtNum(sum.activeDebt)} ₽</b><br>` : ''}
+                ${procs.map(p => `• ${esc(p.subject?.title || p.subject?.kindName || 'Взыскание')} — <b>${fmtNum(p.debtTotal)} ₽</b> (${esc(p.bailiffs?.name || '')})`).join('<br>')}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      ` : ''}
+    `;
+
+    const pros = getRecords(api.prosCons, ['pros']);
+    const cons = getRecords(api.prosCons, ['cons']);
+
+    document.getElementById('sec-dtp').innerHTML = `
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">ДТП и расчёты стоимости ремонта</h2>
+          <div class="card-sub">Официальная база ГИБДД, архив ДТП, европротоколы и страховые калькуляции</div>
+        </div>
+        ${rtPending ? `<button id="btnRtManual" type="button" class="btn-blue-soft no-print" style="padding:8px 12px; font-size:12.5px;" onclick="manualRefreshRt()">Обновить ГИБДД</button>` : ''}
+      </div>
+
+      ${(dtpTotalCount > 0) ? `
+        <div class="car-scheme-wrap">
+          ${renderCarSchemeSvg(hitParts)}
+          <div>
+            <div style="font-size:15px; font-weight:800; margin-bottom:6px;">
+              Обнаружено событий: ${dtpTotalCount}
+            </div>
+            <div style="font-size:13.5px; color:var(--sec); line-height:1.6;">
+              • ДТП по базе ГИБДД / архиву: <b>${Math.max(rtDtp.length, archDtp.length)}</b><br>
+              • Расчёты ремонта / страховые выплаты: <b>${hiddenEvents.length}</b><br>
+              • Оформления по европротоколу: <b>${euroDtp.length}</b>
+            </div>
+            ${hitParts.size ? `<div style="margin-top:8px;"><span class="badge warn">На схеме отмечены затронутые зоны кузова</span></div>` : ''}
+          </div>
+        </div>
+      ` : ''}
+
+      ${rtPending && !rtDtp.length ? `
+        <div class="event-box info">
+          <div class="ev-title">Портал ГИБДД формирует ответ по ДТП в реальном времени</div>
+          <div class="ev-text">Обычно занимает от 30 секунд до 2 минут. Страница автоматически обновит блок, как только ГИБДД вернёт данные.</div>
+        </div>
+      ` : ''}
+
+      ${dtpTotalCount === 0 && !rtPending ? `
+        <div class="row-item">
+          <div class="row-left">
+            <span class="ico ok">✓</span>
+            <div>
+              <div class="row-name">ДТП и расчётов ремонта не обнаружено</div>
+              <div class="row-desc">По базам ГИБДД, европротоколам и страховым калькуляциям происшествий не зафиксировано</div>
+            </div>
+          </div>
+          <span class="badge ok">Без ДТП</span>
+        </div>
+      ` : ''}
+
+      ${rtDtp.map((a, i) => `
+        <div class="event-box bad">
+          <div class="ev-head">
+            <span class="ev-date">${esc(a.date || 'Дата н/д')}</span>
+            <span class="badge bad">ДТП ГИБДД #${i + 1}</span>
+          </div>
+          <div class="ev-title">${esc(a.type || 'Дорожно-транспортное происшествие')}</div>
+          <div class="ev-text">
+            ${a.place ? `Место: ${esc(a.place)}<br>` : ''}
+            ${a.ownRole ? `Роль авто: <b>${esc(a.ownRole)}</b> (пострадавших: ${a.injured ?? 0})<br>` : ''}
+            ${a.damage ? `Повреждения: <b>${esc(typeof a.damage === 'string' ? a.damage : JSON.stringify(a.damage))}</b>` : ''}
+          </div>
+        </div>
+      `).join('')}
+
+      ${archDtp.map((a, i) => `
+        <div class="event-box bad">
+          <div class="ev-head">
+            <span class="ev-date">${esc(a.date || a.accidentDate || 'Дата н/д')}</span>
+            <span class="badge bad">Архив ДТП #${i + 1}</span>
+          </div>
+          <div class="ev-title">${esc(a.type || a.accidentType || 'Зафиксированное ДТП')}</div>
+          <div class="ev-text">
+            ${a.region || a.place ? `Регион / место: ${esc(a.region || a.place)}<br>` : ''}
+            ${a.damage ? `Повреждения: <b>${esc(typeof a.damage === 'string' ? a.damage : JSON.stringify(a.damage))}</b>` : ''}
+          </div>
+        </div>
+      `).join('')}
+
+      ${hiddenEvents.map((ev, i) => {
+        const typeNames = {
+          repair_estimate: 'Расчёт стоимости ремонта',
+          insurance_payment: 'Страховая выплата',
+          accident: 'Зафиксированное ДТП',
+          accident_abroad: 'ДТП за рубежом',
+          salvage_auction: 'Аукцион битых авто'
+        };
+        const evTitle = typeNames[ev.type] || ev.title || 'Событие / расчёт ремонта';
+        const c = ev.costs || {};
+        const totalStr = formatRangeRub(c.total || ev.cost || ev.amount || ev.price);
+        const partsStr = formatRangeRub(c.parts);
+        const paintStr = formatRangeRub(c.paint);
+        const laborStr = formatRangeRub(c.labor);
+        const works = Array.isArray(ev.works) ? ev.works : [];
+
+        return `
+          <div class="event-box warn">
+            <div class="ev-head">
+              <span class="ev-date">${esc(ev.date || (ev.year ? ev.year + ' г.' : 'Дата н/д'))}${ev.country ? ' · ' + esc(ev.country) : ''}</span>
+              <span class="badge warn">${esc(evTitle)} #${i + 1}</span>
+            </div>
+            <div class="ev-title">${totalStr ? `Сумма оценки: ${esc(totalStr)}` : esc(evTitle)} ${ev.mileage_km || ev.mileage ? `· Пробег ${fmtNum(ev.mileage_km || ev.mileage)} км` : ''}</div>
+            ${(partsStr || paintStr || laborStr) ? `
+              <div class="cost-pills">
+                ${partsStr ? `<span class="cost-chip">Запчасти: ${esc(partsStr)}</span>` : ''}
+                ${paintStr ? `<span class="cost-chip">Окраска: ${esc(paintStr)}</span>` : ''}
+                ${laborStr ? `<span class="cost-chip">Работы: ${esc(laborStr)}</span>` : ''}
+              </div>
+            ` : ''}
+            ${works.length ? `
+              <div class="ev-text" style="margin-top:6px;">
+                ${works.map(w => `<div><b>${esc(w.name || 'Работы')}:</b> ${Array.isArray(w.items) ? w.items.map(esc).join(', ') : esc(w.items || '')}</div>`).join('')}
+              </div>
+            ` : ''}
+            ${ev.description || ev.damage ? `<div class="ev-text" style="margin-top:4px;">${esc(String(ev.description || ev.damage))}</div>` : ''}
+          </div>
+        `;
+      }).join('')}
+
+      ${euroDtp.map((e, i) => `
+        <div class="event-box warn">
+          <div class="ev-head">
+            <span class="ev-date">${esc(e.date || 'Дата н/д')}</span>
+            <span class="badge warn">Европротокол #${i + 1}</span>
+          </div>
+          <div class="ev-title">ДТП оформлено по европротоколу (без ГИБДД)</div>
+          <div class="ev-text">
+            ${e.insurer || e.company ? `Страховая компания: <b>${esc(e.insurer || e.company)}</b>` : ''}
+            ${e.claimNumber || e.number ? ` · Номер убытка: ${esc(e.claimNumber || e.number)}` : ''}
+          </div>
+        </div>
+      `).join('')}
+
+      ${(pros.length || cons.length) ? `
+        <div class="event-box info" style="margin-top:14px;">
+          <div class="ev-title">Типовые особенности модели при осмотре</div>
+          <div class="ev-text">
+            ${cons.length ? `<b>Слабые места:</b> ${cons.map(esc).join('; ')}<br>` : ''}
+            ${pros.length ? `<b>Сильные стороны:</b> ${pros.map(esc).join('; ')}` : ''}
+          </div>
+        </div>
+      ` : ''}
+    `;
+
+    const maxKm = allMileages.reduce((m, x) => Math.max(m, x.km), 1);
+    document.getElementById('sec-mileage').innerHTML = `
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">История пробега</h2>
+          <div class="card-sub">${allMileages.length ? `Записей в истории: ${allMileages.length} · ${mileageDrop ? 'Обнаружено скручивание показаний!' : 'Показания растут последовательно'}` : 'Данных о пробеге в базах ТО и объявлениях не найдено'}</div>
+        </div>
+        ${allMileages.length ? `<span class="badge ${mileageDrop ? 'bad' : 'ok'}">${mileageDrop ? 'Скручен' : 'Ровный'}</span>` : ''}
+      </div>
+
+      ${allMileages.length ? `
+        <div class="chart-box">
+          <div class="chart-cols">
+            ${allMileages.map(m => {
+              const hPx = Math.max(14, Math.round((m.km / maxKm) * 115));
+              return `
+                <div class="bar-col">
+                  <div class="bar-top">${Math.round(m.km / 1000)} тыс.</div>
+                  <div class="bar-fill ${m.isDrop ? 'drop' : ''}" style="height:${hPx}px;"></div>
+                  <div class="bar-bot">${esc(String(m.date).slice(0, 10))}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div>
+          ${allMileages.map(m => `
+            <div class="row-item">
+              <div>
+                <div class="row-name">${fmtNum(m.km)} км ${m.isDrop ? '<span class="badge bad" style="margin-left:6px;">Скрутка</span>' : ''}</div>
+                <div class="row-desc">${esc(m.src)}</div>
+              </div>
+              <span style="font-size:13px; font-weight:700; color:var(--sec);">${esc(m.date || '—')}</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    `;
+
+    const services = getRecords(api.service, ['visits', 'works', 'services']);
+    const recalls = getRecords(api.recalls, ['recalls', 'campaigns']);
+    const allTimeline = [];
+
+    rtDtp.forEach(a => allTimeline.push({ date: a.date || '', pin: 'red', title: `ДТП (ГИБДД): ${a.type || 'Происшествие'}`, sub: a.place || '' }));
+    hiddenEvents.forEach(ev => allTimeline.push({
+      date: ev.date || (ev.year ? String(ev.year) : ''),
+      pin: 'orange',
+      title: `Расчёт ремонта / страховое событие`,
+      sub: [formatRangeRub(ev.costs?.total || ev.cost || ev.amount), (ev.mileage_km || ev.mileage) ? fmtNum(ev.mileage_km || ev.mileage) + ' км' : ''].filter(Boolean).join(' · ')
+    }));
+    eaistoList.forEach(m => allTimeline.push({ date: m.date, pin: 'green', title: `Техосмотр · Пробег ${fmtNum(m.km)} км`, sub: m.src }));
+    services.forEach(s => allTimeline.push({ date: s.date || '', pin: 'green', title: `Сервисное обслуживание${s.mileage ? ' · ' + fmtNum(s.mileage) + ' км' : ''}`, sub: s.description || s.works || 'Визит на СТО' }));
+    offerList.forEach(ad => allTimeline.push({ date: ad.date || ad.createdAt || '', pin: 'orange', title: `Объявление о продаже · ${ad.price ? fmtNum(ad.price) + ' ₽' : ''}`, sub: `${ad.mileage ? 'Пробег: ' + fmtNum(ad.mileage) + ' км · ' : ''}${ad.city || ad.region || ''}` }));
+    allTimeline.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+    let timelineHtml = '';
+    if (owners.length) {
+      timelineHtml = owners.map((o, idx) => {
+        const from = o.from || o.startDate || '';
+        const to = o.to || o.endDate || '';
+        const dur = formatDuration(from, to);
+        const ownerEvs = allTimeline.filter(ev => {
+          if (!ev.date) return idx === owners.length - 1;
+          const d = String(ev.date).slice(0, 10);
+          return (!from || d >= from) && (!to || d <= to);
+        });
+
+        return `
+          <div class="owner-block">
+            <div class="owner-banner">
+              <div class="owner-banner-title">${idx + 1}-й владелец · ${esc(o.personType || o.ownerType || 'Физическое лицо')}</div>
+              <div class="owner-banner-sub">${esc(from || '?')} — ${esc(to || 'настоящее время')}${dur ? ` (${dur})` : ''}</div>
+            </div>
+            <div class="tl">
+              <div class="tl-node">
+                <span class="tl-pin green"></span>
+                <div class="tl-d">${esc(from || '—')}</div>
+                <div class="tl-t">Регистрация в ГИБДД</div>
+                ${o.lastOperation ? `<div class="tl-s">${esc(o.lastOperation)}</div>` : ''}
+              </div>
+              ${ownerEvs.map(ev => `
+                <div class="tl-node">
+                  <span class="tl-pin ${ev.pin}"></span>
+                  <div class="tl-d">${esc(ev.date || '—')}</div>
+                  <div class="tl-t">${esc(ev.title)}</div>
+                  ${ev.sub ? `<div class="tl-s">${esc(ev.sub)}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    } else if (allTimeline.length) {
+      timelineHtml = `<div class="tl">${allTimeline.map(ev => `
+        <div class="tl-node">
+          <span class="tl-pin ${ev.pin}"></span>
+          <div class="tl-d">${esc(ev.date || '—')}</div>
+          <div class="tl-t">${esc(ev.title)}</div>
+          ${ev.sub ? `<div class="tl-s">${esc(ev.sub)}</div>` : ''}
+        </div>
+      `).join('')}</div>`;
+    } else {
+      timelineHtml = '<div style="font-size:13.5px; color:var(--sec);">Хронологических записей не найдено.</div>';
+    }
+
+    document.getElementById('sec-timeline').innerHTML = `
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">История эксплуатации</h2>
+          <div class="card-sub">Хронология по периодам владения: регистрации, ТО, ДТП, расчёты и продажи</div>
+        </div>
+        <span class="badge ok">Владельцев: ${owners.length || '—'}</span>
+      </div>
+      ${timelineHtml}
+      ${recalls.length ? `
+        <div class="event-box info" style="margin-top:14px;">
+          <div class="ev-title">Отзывные кампании производителя (${recalls.length})</div>
+          <div class="ev-text">${recalls.map(r => `• ${esc(r.title || r.description || 'Отзывная кампания')}`).join('<br>')}</div>
+        </div>
+      ` : ''}
+    `;
+
+    document.getElementById('sec-offers').innerHTML = `
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Объявления о продаже и оценка рынка</h2>
+          <div class="card-sub">История размещения автомобиля на классифайдах и рыночная стоимость</div>
+        </div>
+      </div>
+
+      ${mAvg ? `
+        <div class="specs-grid" style="margin-bottom:12px;">
+          <div class="spec-box"><div class="spec-k">Нижняя граница</div><div class="spec-v">${fmtNum(mMin || mAvg)} ₽</div></div>
+          <div class="spec-box"><div class="spec-k">Средняя цена рынка</div><div class="spec-v" style="color:var(--green);">${fmtNum(mAvg)} ₽</div></div>
+          <div class="spec-box"><div class="spec-k">Верхняя граница</div><div class="spec-v">${fmtNum(mMax || mAvg)} ₽</div></div>
+        </div>
+      ` : ''}
+
+      ${offerList.length ? offerList.map((ad, idx) => `
+        <div class="event-box info">
+          <div class="ev-head">
+            <span class="ev-date">${esc(ad.date || ad.createdAt || 'Дата н/д')} · ${esc(ad.city || ad.region || '')}</span>
+            <span class="badge ok">Объявление #${idx + 1}</span>
+          </div>
+          <div class="ev-title">${ad.price ? fmtNum(ad.price) + ' ₽' : 'Цена не указана'} ${ad.mileage ? `· Пробег ${fmtNum(ad.mileage)} км` : ''}</div>
+          ${ad.description ? `<div class="ev-text" style="color:var(--sec);">${esc(String(ad.description).slice(0, 260))}</div>` : ''}
+        </div>
+      `).join('') : '<div style="font-size:13.5px; color:var(--sec);">Архивных объявлений о продаже по этому VIN не найдено.</div>'}
+    `;
+
+    const diagItems = [
+      { label: 'ДТП ГИБДД онлайн (accidents-rt)', resp: api.accidentsRt },
+      ...(tasks || []).map(t => ({ label: t.label, resp: api[t.key] }))
+    ];
+
+    const diagCard = document.getElementById('sec-diag');
+    diagCard.style.display = 'block';
+    diagCard.innerHTML = `
+      <div class="card-head">
+        <div>
+          <h2 class="card-title" style="font-size:16px;">Статус ответа источников AvtoVinCod</h2>
+          <div class="card-sub">Видно, какие базы отдали данные, а какие нужно включить в настройках токена</div>
+        </div>
+      </div>
+      ${diagItems.map(d => {
+        const r = d.resp;
+        let cls = 'ok', txt = 'OK';
+        if (!r) { cls = ''; txt = 'Не запрашивалось'; }
+        else if (r.status === 'pending' || r.status === 'processing') { cls = 'warn'; txt = 'ГИБДД готовит...'; }
+        else if (r.code === 'NOT_ALLOWED' || r.code === 'API_DISABLED') { cls = 'bad'; txt = 'Отключено в кабинете (403)'; }
+        else if (r.success === 0 || r.error) { cls = 'warn'; txt = r.code || 'Ошибка'; }
+        else {
+          const cnt = getRecords(r).length;
+          txt = cnt ? `OK · записей: ${cnt}` : 'OK · записей нет';
+        }
+        return `<div class="diag-row"><span>${esc(d.label)}</span><span class="badge ${cls}">${esc(txt)}</span></div>`;
+      }).join('')}
+      <details>
+        <summary>Показать сырой JSON ответа сервера</summary>
+        <pre>${esc(JSON.stringify(api, null, 2))}</pre>
+      </details>
+    `;
+
+    document.getElementById('reportContainer').style.display = 'block';
+    document.getElementById('stickyTabs').style.display = 'block';
+  }
+
+  async function runOwnerCheck() {
+    const fio = val('ownerFio');
+    const birth = val('ownerBirth');
+    const region = val('ownerRegion');
+    const inn = val('ownerInn');
+    const sts = val('ownerSts');
+    const box = document.getElementById('ownerResultBox');
+    const btn = document.getElementById('btnOwner');
+
+    if (!fio && !inn && !sts) {
+      alert('Укажите ФИО собственника, ИНН или номер СТС');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Проверяем ФССП и штрафы...';
+    box.innerHTML = '<div class="event-box info">Выполняется запрос в банк исполнительных производств ФССП и ГИС ГМП...</div>';
+
+    try {
+      const jobs = [];
+      let cost = 0;
+
+      if (inn || fio) {
+        const p = {};
+        if (inn) p.inn = inn;
+        else {
+          const parts = fio.split(/\s+/);
+          if (parts[0]) p.lastName = parts[0];
+          if (parts[1]) p.firstName = parts[1];
+          if (parts.slice(2).length) p.middleName = parts.slice(2).join(' ');
+          if (birth) p.birthDate = birth;
+          if (region) p.region = region;
+        }
+        jobs.push(apiCall('enforcement', p, true).then(d => { cost += getCharged(d); return { type: 'fssp', d }; }));
+      }
+
+      if (sts || inn) {
+        jobs.push(apiCall('fines-gis', sts ? { sts } : { inn }).then(d => { cost += getCharged(d); return { type: 'fines', d }; }));
+      }
+
+      const res = await Promise.all(jobs);
+      const fssp = res.find(x => x.type === 'fssp')?.d;
+      const fines = res.find(x => x.type === 'fines')?.d;
+
+      const procs = getRecords(fssp, ['proceedings']).filter(p => p.status !== 'closed');
+      const totalDebt = fssp?.summary?.activeDebt ?? procs.reduce((s, p) => s + (Number(p.debtTotal || 0)), 0);
+      const finesList = getRecords(fines, ['fines', 'charges']);
+      const finesSum = finesList.reduce((s, f) => s + (Number(f.amount || f.sum || 0)), 0);
+
+      let html = '';
+      if (fssp) {
+        if (fssp.success === 0 && fssp.error) {
+          html += `<div class="event-box warn"><div class="ev-title">ФССП: ${esc(fssp.error)}</div></div>`;
+        } else {
+          html += `<div class="event-box ${procs.length ? 'bad' : 'info'}">
+            <div class="ev-title">ФССП (судебные приставы): ${procs.length ? `Найдено ${procs.length} производств на ${fmtNum(totalDebt)} ₽` : 'Действующих долгов не найдено'}</div>
+            ${procs.map(p => `<div class="ev-text" style="margin-top:6px;">• <b>${esc(p.number || 'ИП')}</b> (${esc(p.openedAt || '—')}): <b>${fmtNum(p.debtTotal)} ₽</b> — ${esc(p.subject?.title || p.subject?.kindName || 'Долг')}</div>`).join('')}
+          </div>`;
+        }
+      }
+
+      if (fines) {
+        html += `<div class="event-box ${finesList.length ? 'warn' : 'info'}">
+          <div class="ev-title">Штрафы ГИС ГМП: ${finesList.length ? `Не оплачено ${finesList.length} шт. на ${fmtNum(finesSum)} ₽` : 'Неоплаченных штрафов не найдено'}</div>
+          ${finesList.map(f => `<div class="ev-text" style="margin-top:4px;">• <b>${fmtNum(f.amount || f.sum)} ₽</b> — ${esc(f.article || f.koap || f.purpose || 'Штраф')}</div>`).join('')}
+        </div>`;
+      }
+
+      html += `<div style="font-size:12px; color:var(--sec); margin-top:6px;">Стоимость проверки: ${cost.toFixed(2)} ₽</div>`;
+      box.innerHTML = html;
+    } catch (e) {
+      box.innerHTML = `<div class="event-box bad"><div class="ev-title">Ошибка: ${esc(e.message)}</div></div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Проверить собственника по ФССП и штрафам';
+    }
+  }
+
+  function recalcBuyout() {
+    const m = Number(val('calcMarket') || 0);
+    const r = Number(val('calcRepair') || 0);
+    const g = Number(val('calcMargin') || 0);
+    document.getElementById('calcMaxPrice').textContent = m ? fmtNum(m - r - g) + ' ₽' : '—';
+  }
+
+  function copyTelegramSummary() {
+    const carTitle = document.querySelector('.car-title')?.textContent || val('queryInput') || 'Автомобиль';
+    const text = [
+      `📋 Отчёт по выкупу: ${carTitle}`,
+      `VIN / Номер: ${val('queryInput') || '—'}`,
+      val('ownerFio') ? `Собственник: ${val('ownerFio')}` : null,
+      val('calcSellerPrice') ? `Просит продавец: ${fmtNum(val('calcSellerPrice'))} ₽` : null,
+      document.getElementById('calcMaxPrice').textContent !== '—' ? `Потолок выкупа: ${document.getElementById('calcMaxPrice').textContent}` : null,
+      val('agreedPrice') ? `Согласовано: ${fmtNum(val('agreedPrice'))} ₽` : null,
+      val('decisionSelect') ? `Решение: ${val('decisionSelect')}` : null,
+      val('appraiserNotes') ? `Замечания: ${val('appraiserNotes')}` : null
+    ].filter(Boolean).join('\n');
+
+    navigator.clipboard.writeText(text).then(() => alert('Сводка скопирована в буфер обмена'));
+  }
+
+  function resetAll() {
+    if (!confirm('Очистить текущий отчёт и начать новый?')) return;
+    if (pollInterval) clearInterval(pollInterval);
+    document.querySelectorAll('input, textarea').forEach(el => {
+      if (el.type === 'checkbox') el.checked = false;
+      else if (el.id !== 'calcMargin') el.value = '';
+    });
+    document.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+    document.getElementById('reportContainer').style.display = 'none';
+    document.getElementById('stickyTabs').style.display = 'none';
+    document.getElementById('sec-diag').style.display = 'none';
+    document.getElementById('ownerResultBox').innerHTML = '';
+    document.getElementById('calcMaxPrice').textContent = '—';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
