@@ -153,6 +153,37 @@
       color: var(--blue);
     }
 
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+
+    .mode-btn {
+      background: #f3f6fb;
+      border: 1px solid #dce2eb;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .mode-btn.active {
+      background: #edf2ff;
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .mode-btn small {
+      display: block;
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-top: 2px;
+    }
+
     .btn-bar {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -164,7 +195,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 11px;
-      padding: 12px 0;
+      padding: 11px 0;
       border-bottom: 1px solid var(--line);
       font-size: 14px;
     }
@@ -208,15 +239,8 @@
       font-weight: 700;
     }
 
-    .status.good {
-      background: #e4f6ed;
-      color: var(--green);
-    }
-
-    .status.bad {
-      background: #fdeaea;
-      color: var(--red);
-    }
+    .status.good { background: #e4f6ed; color: var(--green); }
+    .status.bad { background: #fdeaea; color: var(--red); }
 
     .result {
       display: none;
@@ -229,45 +253,58 @@
       line-height: 1.55;
     }
 
-    .result.danger {
-      background: #fff1f1;
-      border-color: #f8caca;
-    }
-
-    .result.warning {
-      background: #fff8eb;
-      border-color: #f6dfb2;
-    }
-
-    .result.success {
-      background: #eefaf4;
-      border-color: #c6ebd9;
-    }
+    .result.danger { background: #fff1f1; border-color: #f8caca; }
+    .result.warning { background: #fff8eb; border-color: #f6dfb2; }
+    .result.success { background: #eefaf4; border-color: #c6ebd9; }
 
     .detail-box {
-      background: #fff;
+      background: #fafbfd;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 11px 12px;
-      margin-top: 9px;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-top: 11px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .detail-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: var(--dark);
+    }
+
+    .detail-item {
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .detail-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 14px;
       font-size: 13px;
     }
 
-    details {
-      margin-top: 10px;
-    }
+    .kv-item span { color: var(--muted); }
+
+    details { margin-top: 12px; }
 
     summary {
       cursor: pointer;
       color: var(--blue);
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
     }
 
     pre {
       background: #101827;
       color: #dbe6ff;
-      padding: 10px;
+      padding: 11px;
       border-radius: 9px;
       font-size: 11px;
       overflow-x: auto;
@@ -289,14 +326,14 @@
     }
 
     @media (max-width: 600px) {
-      .grid { grid-template-columns: 1fr; }
+      .grid, .kv-grid { grid-template-columns: 1fr; }
       .btn-bar { grid-template-columns: 1fr; }
       .card { padding: 16px; }
       h1 { font-size: 22px; }
     }
 
     @media print {
-      .btn-bar, .actions, details, .no-print { display: none !important; }
+      .btn-bar, .mode-switch, .actions, details, .no-print { display: none !important; }
       body { background: #fff; }
       .card { box-shadow: none; break-inside: avoid; }
     }
@@ -310,23 +347,24 @@
       <div class="brand">TRADE-IN <span>DESK</span></div>
       <div class="balance-badge" id="balanceBadge">Баланс API: —</div>
     </div>
-    <div class="subtitle">Рабочее пространство отдела Trade-In</div>
+    <div class="subtitle">Рабочее пространство отдела Trade-In · Полный пробив авто и собственника</div>
   </div>
 </header>
 
 <main>
   <section class="intro">
     <h1>Проверка автомобиля</h1>
-    <div class="muted">Карточка автомобиля и результаты проверки по базам</div>
+    <div class="muted">Комплексная проверка по базам ГИБДД, ФНП, ФССП, ЭПТС, ФТС, ЕАИСТО и объявлениям</div>
   </section>
 
+  <!-- 01. ДАННЫЕ АВТОМОБИЛЯ -->
   <section class="card">
     <h2>01. Данные автомобиля</h2>
 
     <div class="grid">
       <div class="field">
         <label for="vin">VIN номер (или номер кузова)</label>
-        <input id="vin" placeholder="17 символов (или номер кузова)" maxlength="17" style="text-transform:uppercase">
+        <input id="vin" placeholder="17 знаков или номер кузова" maxlength="20" style="text-transform:uppercase">
       </div>
 
       <div class="field">
@@ -336,7 +374,7 @@
 
       <div class="field">
         <label for="brand">Марка и модель</label>
-        <input id="brand" placeholder="Например, Kia Sportage">
+        <input id="brand" placeholder="Определится автоматически">
       </div>
 
       <div class="field">
@@ -345,14 +383,25 @@
       </div>
 
       <div class="field">
-        <label for="mileage">Пробег, км</label>
+        <label for="mileage">Заявленный пробег, км</label>
         <input id="mileage" type="number" placeholder="85000">
       </div>
 
       <div class="field">
-        <label for="price">Желаемая цена, ₽</label>
+        <label for="price">Цена продавца / Рынок, ₽</label>
         <input id="price" type="number" placeholder="2000000">
       </div>
+    </div>
+
+    <div class="mode-switch no-print">
+      <button type="button" class="mode-btn active" id="modeFullBtn" onclick="setCheckMode('full')">
+        Полный выкуп (18 баз)
+        <small>Все реестры + цены + объявления + ОСАГО</small>
+      </button>
+      <button type="button" class="mode-btn" id="modeExpressBtn" onclick="setCheckMode('express')">
+        Экспресс-оценка (7 баз)
+        <small>Запреты, залог, лизинг, ДТП, пробег</small>
+      </button>
     </div>
 
     <div class="btn-bar">
@@ -367,37 +416,38 @@
     <div class="result" id="vehicleResult"></div>
   </section>
 
+  <!-- 02. СОБСТВЕННИК АВТОМОБИЛЯ -->
   <section class="card">
-    <h2>02. Собственник автомобиля</h2>
+    <h2>02. Собственник автомобиля (ФССП и штрафы ГИС ГМП)</h2>
 
     <div class="grid">
       <div class="field">
-        <label for="owner">ФИО собственника</label>
-        <input id="owner" placeholder="Фамилия Имя Отчество">
+        <label for="owner">ФИО собственника (Фамилия Имя Отчество)</label>
+        <input id="owner" placeholder="Иванов Иван Иванович">
       </div>
 
       <div class="field">
-        <label for="ownerBirth">Дата рождения (для ФССП)</label>
+        <label for="ownerBirth">Дата рождения (для поиска ФССП)</label>
         <input id="ownerBirth" placeholder="15.04.1985">
       </div>
 
       <div class="field">
-        <label for="ownerRegion">Код региона (для ФССП)</label>
+        <label for="ownerRegion">Код региона (напр. 26)</label>
         <input id="ownerRegion" type="number" placeholder="26">
       </div>
 
       <div class="field">
-        <label for="ownerInn">ИНН собственника / юрлица</label>
-        <input id="ownerInn" type="number" placeholder="ИНН (если есть)">
+        <label for="ownerInn">ИНН собственника или юрлица</label>
+        <input id="ownerInn" type="number" placeholder="10 или 12 цифр">
       </div>
 
       <div class="field">
-        <label for="sts">Номер СТС (для штрафов)</label>
+        <label for="sts">Номер СТС (подтянется сам или вручную)</label>
         <input id="sts" placeholder="9912345678" style="text-transform:uppercase">
       </div>
 
       <div class="field">
-        <label for="phone">Телефон</label>
+        <label for="phone">Телефон продавца</label>
         <input id="phone" type="tel" placeholder="+7">
       </div>
 
@@ -417,66 +467,74 @@
         <select id="seller">
           <option value="">Выберите</option>
           <option>Собственник</option>
-          <option>Представитель</option>
-          <option>Юридическое лицо</option>
+          <option>Представитель по ДКП / доверенности</option>
+          <option>Юридическое лицо / Лизинг</option>
         </select>
       </div>
     </div>
 
     <button id="btnCheckOwner" class="secondary no-print" style="width:100%; margin-bottom:10px;" onclick="checkOwner()">
-      Проверить собственника (ФССП и штрафы)
+      Пробить собственника (ФССП приставы + штрафы ГИС ГМП)
     </button>
 
     <div class="result" id="ownerResult" style="margin-bottom:10px;"></div>
 
     <div class="muted">
-      Данные собственника предназначены для внутренней работы
-      и требуют надлежащего основания для обработки.
+      Проверка ФССП выполняется по ФИО + дате рождения + региону или по ИНН юрлица.
     </div>
   </section>
 
+  <!-- 03. ПРОВЕРКА ИСТОРИИ АВТОМОБИЛЯ -->
   <section class="card">
-    <h2>03. Проверка истории автомобиля</h2>
+    <h2>03. Проверка истории и юридической чистоты</h2>
     <div class="muted" style="margin-bottom:12px">
-      Заполняется автоматически по результатам проверки и корректируется при осмотре.
+      Все 14 ключевых параметров выкупа заполняются автоматически по результатам ответа баз.
     </div>
 
     <div id="historyChecks">
-      <label class="check-row"><span class="check-left"><input id="chk_restrict" type="checkbox"> Ограничения регистрации</span><span class="pill" id="pill_restrict">Не проверено</span></label>
-      <label class="check-row"><span class="check-left"><input id="chk_wanted" type="checkbox"> Розыск автомобиля</span><span class="pill" id="pill_wanted">Не проверено</span></label>
-      <label class="check-row"><span class="check-left"><input id="chk_pledge" type="checkbox"> Залог автомобиля (ФНП)</span><span class="pill" id="pill_pledge">Не проверено</span></label>
-      <label class="check-row"><span class="check-left"><input id="chk_accidents" type="checkbox"> История ДТП</span><span class="pill" id="pill_accidents">Не проверено</span></label>
-      <label class="check-row"><span class="check-left"><input id="chk_probeg" type="checkbox"> История пробега</span><span class="pill" id="pill_probeg">Не проверено</span></label>
-      <label class="check-row"><span class="check-left"><input id="chk_owners" type="checkbox"> Количество владельцев</span><span class="pill" id="pill_owners">Не проверено</span></label>
-      <label class="check-row"><span class="check-left"><input id="chk_taxi" type="checkbox"> Работа в такси</span><span class="pill" id="pill_taxi">Не проверено</span></label>
-      <label class="check-row"><span class="check-left"><input id="chk_customs" type="checkbox"> Таможенная история / ПТС</span><span class="pill" id="pill_customs">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_restrict" type="checkbox"> Ограничения регистрации (ГИБДД)</span><span class="pill" id="pill_restrict">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_wanted" type="checkbox"> Розыск транспортного средства</span><span class="pill" id="pill_wanted">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_pledge" type="checkbox"> Реестр залогов (ФНП)</span><span class="pill" id="pill_pledge">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_lizing" type="checkbox"> Проверка на лизинг (Федресурс)</span><span class="pill" id="pill_lizing">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_elpts" type="checkbox"> Электронный ПТС (ЭПТС) и утильсбор</span><span class="pill" id="pill_elpts">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_customs" type="checkbox"> Таможенная история (ФТС)</span><span class="pill" id="pill_customs">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_accidents" type="checkbox"> История ДТП (ГИБДД)</span><span class="pill" id="pill_accidents">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_probeg" type="checkbox"> Пробеги по техосмотрам (ЕАИСТО)</span><span class="pill" id="pill_probeg">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_offers" type="checkbox"> История объявлений о продаже</span><span class="pill" id="pill_offers">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_owners" type="checkbox"> Периоды владения и тип собственников</span><span class="pill" id="pill_owners">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_taxi" type="checkbox"> Работа в такси и каршеринге</span><span class="pill" id="pill_taxi">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_osago" type="checkbox"> Полисы ОСАГО (страховая / цель)</span><span class="pill" id="pill_osago">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_service" type="checkbox"> Сервисная история и визиты</span><span class="pill" id="pill_service">Не проверено</span></label>
+      <label class="check-row"><span class="check-left"><input id="chk_lawsuits" type="checkbox"> Арбитражные дела / суды по авто</span><span class="pill" id="pill_lawsuits">Не проверено</span></label>
     </div>
 
     <div id="historyDetails"></div>
   </section>
 
+  <!-- 04. ТЕХНИЧЕСКИЙ ОСМОТР -->
   <section class="card">
-    <h2>04. Технический осмотр</h2>
+    <h2>04. Технический осмотр на площадке</h2>
 
     <div id="techChecks">
-      <label class="check-row"><span class="check-left"><input type="checkbox"> Кузов и лакокрасочное покрытие</span></label>
-      <label class="check-row"><span class="check-left"><input type="checkbox"> Геометрия кузова</span></label>
-      <label class="check-row"><span class="check-left"><input type="checkbox"> Двигатель</span></label>
-      <label class="check-row"><span class="check-left"><input type="checkbox"> Коробка передач</span></label>
-      <label class="check-row"><span class="check-left"><input type="checkbox"> Подвеска</span></label>
-      <label class="check-row"><span class="check-left"><input type="checkbox"> Электроника</span></label>
-      <label class="check-row"><span class="check-left"><input type="checkbox"> Салон и комплектация</span></label>
-      <label class="check-row"><span class="check-left"><input type="checkbox"> Шины и диски</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Кузов и лакокрасочное покрытие (толщиномер)</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Силовая структура, лонжероны, подушки безопасности</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Маркировка VIN и номер двигателя сверены</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Двигатель (эндоскопия / течи / компрессия)</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Коробка передач и полный привод</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Подвеска, рулевое и тормоза</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Компьютерная диагностика (блоки / пробег в ЭБУ)</span></label>
+      <label class="check-row"><span class="check-left"><input type="checkbox"> Салон, электрика, климат, резина и ключи (2 шт.)</span></label>
     </div>
 
     <div class="field" style="margin-top:15px">
-      <label for="notes">Комментарии специалиста</label>
-      <textarea id="notes" rows="4" placeholder="Замечания по автомобилю..."></textarea>
+      <label for="notes">Замечания оценщика и список вложений</label>
+      <textarea id="notes" rows="4" placeholder="Окрасы, дефекты, требуемые вложения..."></textarea>
     </div>
   </section>
 
+  <!-- 05. ИТОГ ПРОВЕРКИ -->
   <section class="card">
-    <h2>05. Итог проверки</h2>
+    <h2>05. Итог проверки и решение по выкупу</h2>
     <div style="margin-bottom:13px">
       <span class="status" id="status">Проверка не завершена</span>
     </div>
@@ -486,14 +544,15 @@
       <select id="decision">
         <option value="">Не принято</option>
         <option>Рекомендован к выкупу</option>
+        <option>Выкуп с дисконтом (учесть замечания)</option>
         <option>Требуется дополнительная проверка</option>
         <option>Отказ от выкупа</option>
       </select>
     </div>
 
     <div class="field">
-      <label for="finalPrice">Предложение дилера, ₽</label>
-      <input id="finalPrice" type="number" placeholder="Введите сумму">
+      <label for="finalPrice">Итоговая цена выкупа, ₽</label>
+      <input id="finalPrice" type="number" placeholder="Введите сумму выкупа">
     </div>
 
     <button class="primary no-print" onclick="makeReport()">
@@ -507,7 +566,7 @@
         Печать / PDF
       </button>
       <button class="secondary" onclick="copySummary()">
-        Скопировать сводку
+        Скопировать сводку в мессенджер
       </button>
       <button class="secondary" onclick="clearForm()">
         Очистить форму
@@ -516,15 +575,22 @@
   </section>
 
   <footer>
-    Trade-In Desk · Внутренний инструмент отдела Trade-In
+    Trade-In Desk · Инструмент оценки и выкупа автомобилей
   </footer>
 </main>
 
 <script>
+  let checkMode = 'full';
   let lastApiRaw = null;
 
   function value(id) {
     return document.getElementById(id).value.trim();
+  }
+
+  function setCheckMode(mode) {
+    checkMode = mode;
+    document.getElementById('modeFullBtn').classList.toggle('active', mode === 'full');
+    document.getElementById('modeExpressBtn').classList.toggle('active', mode === 'express');
   }
 
   function normalizeLatin(str) {
@@ -539,15 +605,48 @@
     el.className = "pill" + (state ? " " + state : "");
   }
 
-  async function apiGet(method, params = {}) {
+  // Универсальный извлекатель массива из ответа AvtoVinCod
+  function extractArray(obj, keys) {
+    if (!obj || typeof obj !== 'object') return [];
+    for (const k of keys) {
+      if (Array.isArray(obj[k])) return obj[k];
+      if (obj.data && Array.isArray(obj.data[k])) return obj.data[k];
+    }
+    if (Array.isArray(obj.items)) return obj.items;
+    if (Array.isArray(obj.records)) return obj.records;
+    if (Array.isArray(obj.list)) return obj.list;
+    if (Array.isArray(obj.data)) return obj.data;
+    return [];
+  }
+
+  function getCharged(resp) {
+    if (!resp || !resp.billing) return 0;
+    return Number(resp.billing.charged ?? resp.billing.cost ?? 0) || 0;
+  }
+
+  async function apiRequest(method, params = {}, usePost = false) {
     const url = new URL("/api/avtovincod", window.location.origin);
     url.searchParams.set("method", method);
-    for (const [k, v] of Object.entries(params)) {
-      if (v !== undefined && v !== null && String(v).trim() !== "") {
-        url.searchParams.set(k, String(v).trim());
+
+    const options = { method: usePost ? "POST" : "GET" };
+    if (usePost) {
+      const form = new URLSearchParams();
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== null && String(v).trim() !== "") {
+          form.set(k, String(v).trim());
+        }
+      }
+      options.headers = { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" };
+      options.body = form.toString();
+    } else {
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== null && String(v).trim() !== "") {
+          url.searchParams.set(k, String(v).trim());
+        }
       }
     }
-    const res = await fetch(url.toString());
+
+    const res = await fetch(url.toString(), options);
     const data = await res.json();
     if (data && data.billing && data.billing.balance !== undefined) {
       document.getElementById("balanceBadge").textContent = "Баланс API: " + data.billing.balance + " ₽";
@@ -561,8 +660,8 @@
   }
 
   async function checkVehicle() {
-    let vinRaw = value("vin").replace(/[\s-]/g, "");
-    const plateRaw = value("plate").toUpperCase().replace(/[\s-]/g, "");
+    let vinRaw = value("vin").replace(/[\s]/g, "");
+    let plateRaw = value("plate").toUpperCase().replace(/[\s-]/g, "");
     const result = document.getElementById("vehicleResult");
     const btn = document.getElementById("btnCheckCar");
 
@@ -577,206 +676,406 @@
     btn.textContent = "Запрашиваем базы ГИБДД и реестры...";
     result.className = "result";
     result.style.display = "block";
-    result.textContent = "Выполняется комплексная проверка автомобиля. Обычно занимает 5–12 секунд...";
+    result.textContent = "Выполняется комплексная проверка автомобиля по базам. Подождите 5–15 секунд...";
 
     let totalCost = 0;
 
     try {
       let gosData = null;
+      let vin2gosData = null;
       let isBodyNumber = false;
 
-      // 1. Если есть госномер, но нет VIN — сначала узнаём VIN и СТС по госномеру
+      // 1. Если есть госномер, но нет VIN — определяем VIN/кузов и СТС через gos2vin
       if (!vinRaw && plateRaw) {
-        gosData = await apiGet("gos2vin", { plate: plateRaw });
-        if (gosData?.billing?.cost) totalCost += Number(gosData.billing.cost) || 0;
+        gosData = await apiRequest("gos2vin", { plate: plateRaw });
+        totalCost += getCharged(gosData);
 
         if (gosData.success === 0 && gosData.error) {
           throw new Error(gosData.error);
         }
 
-        if (gosData.vin) {
-          vinRaw = gosData.vin;
-          document.getElementById("vin").value = gosData.vin;
-        } else if (gosData.bodyNumber) {
-          vinRaw = gosData.bodyNumber;
+        const foundVin = gosData.vin || gosData.data?.vin;
+        const foundBody = gosData.bodyNumber || gosData.body || gosData.data?.bodyNumber;
+        if (foundVin) {
+          vinRaw = foundVin;
+          document.getElementById("vin").value = foundVin;
+        } else if (foundBody) {
+          vinRaw = foundBody;
           isBodyNumber = true;
-          document.getElementById("vin").value = gosData.bodyNumber;
+          document.getElementById("vin").value = foundBody;
         }
 
-        if (gosData.sts && gosData.sts.series && gosData.sts.number) {
-          document.getElementById("sts").value = gosData.sts.series + gosData.sts.number;
+        const stsObj = gosData.sts || gosData.data?.sts;
+        if (stsObj) {
+          const stsStr = typeof stsObj === 'string' ? stsObj : [stsObj.series, stsObj.number].filter(Boolean).join('');
+          if (stsStr) document.getElementById("sts").value = stsStr;
         }
-        if (gosData.brand || gosData.model) {
-          document.getElementById("brand").value = [gosData.brand, gosData.model].filter(Boolean).join(" ");
+        const mBrand = gosData.brand || gosData.marka || gosData.data?.brand;
+        const mModel = gosData.model || gosData.data?.model;
+        if (mBrand || mModel) {
+          document.getElementById("brand").value = [mBrand, mModel].filter(Boolean).join(" ");
         }
-        if (gosData.year) {
-          document.getElementById("year").value = gosData.year;
+        if (gosData.year || gosData.data?.year) {
+          document.getElementById("year").value = gosData.year || gosData.data?.year;
         }
       }
 
       if (!vinRaw) {
-        throw new Error("По указанному госномеру не удалось определить VIN или номер кузова.");
+        throw new Error("Не удалось определить VIN или номер кузова по указанному госномеру.");
       }
 
       const normalizedId = normalizeLatin(vinRaw);
-      if (normalizedId.length !== 17) {
+      if (normalizedId.length !== 17 || normalizedId.includes('-')) {
         isBodyNumber = true;
       }
 
       const idParam = isBodyNumber ? { body: normalizedId } : { vin: normalizedId };
-      const scoreEndpoint = isBodyNumber ? "score-body" : "score";
-      const regEndpoint = isBodyNumber ? "body" : "vin";
 
-      // 2. Параллельно запрашиваем ключевые базы для выкупа
-      const [scoreRes, regRes, pledgeRes, accRes, probegRes, taxiRes, engineRes] = await Promise.all([
-        apiGet(scoreEndpoint, idParam),
-        apiGet(regEndpoint, idParam),
-        apiGet("pledge", idParam),
-        apiGet("accidents-rt", idParam),
-        apiGet("probeg", idParam),
-        apiGet("taxi", plateRaw ? { plate: plateRaw } : idParam),
-        apiGet("autopark", idParam)
-      ]);
+      // 2. Если есть VIN, но не указан госномер — узнаём действующий госномер (нужен для такси, ОСАГО и штрафов)
+      if (!plateRaw && !isBodyNumber) {
+        vin2gosData = await apiRequest("vin2gos", idParam);
+        totalCost += getCharged(vin2gosData);
+        const activePlate = vin2gosData?.plate || vin2gosData?.regNumber || vin2gosData?.data?.plate;
+        if (activePlate) {
+          plateRaw = String(activePlate).toUpperCase().replace(/[\s-]/g, "");
+          document.getElementById("plate").value = plateRaw;
+        }
+      }
 
-      [scoreRes, regRes, pledgeRes, accRes, probegRes, taxiRes, engineRes].forEach(r => {
-        if (r?.billing?.cost) totalCost += Number(r.billing.cost) || 0;
+      // 3. Формируем список методов в зависимости от режима
+      const methodsToRun = checkMode === 'express'
+        ? [
+            { key: 'score', ep: isBodyNumber ? 'score-body' : 'score', p: idParam },
+            { key: 'reg', ep: isBodyNumber ? 'body' : 'vin', p: idParam },
+            { key: 'pledge', ep: 'pledge', p: idParam },
+            { key: 'lizing', ep: 'lizing', p: idParam },
+            { key: 'accidents', ep: 'accidents-rt', p: idParam },
+            { key: 'probeg', ep: 'probeg', p: idParam },
+            { key: 'autopark', ep: 'autopark', p: idParam }
+          ]
+        : [
+            { key: 'score', ep: isBodyNumber ? 'score-body' : 'score', p: idParam },
+            { key: 'reg', ep: isBodyNumber ? 'body' : 'vin', p: idParam },
+            { key: 'decode', ep: 'decode', p: idParam },
+            { key: 'pledge', ep: 'pledge', p: idParam },
+            { key: 'lizing', ep: 'lizing', p: idParam },
+            { key: 'elpts', ep: 'elpts', p: idParam },
+            { key: 'customs', ep: isBodyNumber ? 'customs-fts' : 'customs', p: idParam },
+            { key: 'accidents', ep: 'accidents-rt', p: idParam },
+            { key: 'probeg', ep: 'probeg', p: idParam },
+            { key: 'offers', ep: 'offers', p: idParam },
+            { key: 'price', ep: 'price', p: idParam },
+            { key: 'service', ep: 'service', p: idParam },
+            { key: 'osago', ep: 'osago', p: plateRaw ? { plate: plateRaw, ...idParam } : idParam },
+            { key: 'osagoHist', ep: 'osago-history', p: idParam },
+            { key: 'taxi', ep: 'taxi', p: plateRaw ? { plate: plateRaw } : idParam },
+            { key: 'sharing', ep: 'sharing', p: plateRaw ? { plate: plateRaw } : idParam },
+            { key: 'plates', ep: 'plate-history', p: idParam },
+            { key: 'autopark', ep: 'autopark', p: idParam },
+            { key: 'lawsuits', ep: 'lawsuits', p: idParam },
+            { key: 'prosCons', ep: 'pros-cons', p: idParam }
+          ];
+
+      const apiMap = { gos2vin: gosData, vin2gos: vin2gosData };
+      await Promise.all(methodsToRun.map(async item => {
+        const resp = await apiRequest(item.ep, item.p);
+        apiMap[item.key] = resp;
+        totalCost += getCharged(resp);
+      }));
+
+      // 4. Автоматический пробив номеров ИП в ФССП, если в score найдены запреты приставов
+      const fsspFromRestrict = [];
+      const restrictions = extractArray(apiMap.score, ['restrictions', 'restrict']);
+      const ipSet = new Set();
+      restrictions.forEach(r => {
+        if (r.enforcement_number) ipSet.add(String(r.enforcement_number).trim());
       });
+      const regexIps = JSON.stringify(apiMap.score || {}).match(/\d{3,8}\/\d{2}\/\d{5}-ИП/g) || [];
+      regexIps.forEach(ip => ipSet.add(ip));
 
-      // 3. Если в ограничениях есть номера ИП — автоматически пробиваем причину и сумму в ФССП
-      const fsspList = [];
-      const scoreJsonStr = JSON.stringify(scoreRes || {});
-      const ipMatches = scoreJsonStr.match(/\d{3,8}\/\d{2}\/\d{5}-ИП/g);
-      if (ipMatches && ipMatches.length) {
-        const uniqueIps = [...new Set(ipMatches)].slice(0, 4);
-        await Promise.all(uniqueIps.map(async (ipNum) => {
-          const fRes = await apiGet("enforcement", { number: ipNum });
-          if (fRes?.billing?.cost) totalCost += Number(fRes.billing.cost) || 0;
-          fsspList.push({ ipNum, data: fRes });
+      if (ipSet.size > 0) {
+        const ipList = [...ipSet].slice(0, 5);
+        await Promise.all(ipList.map(async ipNum => {
+          const fResp = await apiRequest('enforcement', { number: ipNum });
+          totalCost += getCharged(fResp);
+          fsspFromRestrict.push({ ipNum, data: fResp });
         }));
       }
 
-      lastApiRaw = { gosData, scoreRes, regRes, pledgeRes, accRes, probegRes, taxiRes, engineRes, fsspList };
+      lastApiRaw = { ...apiMap, fsspFromRestrict };
 
-      // Заполняем карточку авто, если поля пустые
-      const veh = regRes?.vehicle || scoreRes?.vehicle || regRes || {};
-      if (!value("brand") && (veh.brand || veh.model || veh.marka)) {
-        document.getElementById("brand").value = [veh.brand || veh.marka, veh.model].filter(Boolean).join(" ");
+      // 5. Разбор полученных данных
+      const veh = apiMap.reg?.vehicle || apiMap.score?.vehicle || apiMap.decode || apiMap.reg || {};
+      if (!value("brand")) {
+        const bName = [veh.brand || veh.marka, veh.model].filter(Boolean).join(" ");
+        if (bName) document.getElementById("brand").value = bName;
       }
       if (!value("year") && veh.year) {
         document.getElementById("year").value = veh.year;
       }
+      if (!value("sts") && veh.sts) {
+        const sVal = typeof veh.sts === 'string' ? veh.sts : [veh.sts.series, veh.sts.number].filter(Boolean).join('');
+        if (sVal) document.getElementById("sts").value = sVal;
+      }
 
-      // Анализ результатов для чекбоксов и статуса
-      const restrictions = scoreRes?.restrictions || scoreRes?.restrict || [];
-      const wanted = scoreRes?.wanted || scoreRes?.search || [];
-      const pledges = pledgeRes?.pledges || pledgeRes?.records || (pledgeRes?.is_pledged ? [pledgeRes] : []);
-      const accidents = accRes?.accidents || accRes?.records || [];
-      const mileages = probegRes?.records || probegRes?.mileages || [];
-      const owners = regRes?.ownershipPeriods || regRes?.periods || scoreRes?.ownershipPeriods || [];
-      const taxiRecords = taxiRes?.licenses || taxiRes?.records || [];
+      // Ограничения и розыск
+      const wantedArr = extractArray(apiMap.score, ['wanted', 'search']);
+      const isRestricted = restrictions.length > 0 || apiMap.score?.status?.restricted === true;
+      const isWanted = wantedArr.length > 0 || apiMap.score?.status?.wanted === true;
 
-      const hasRestrict = Array.isArray(restrictions) && restrictions.length > 0;
-      const hasWanted = Array.isArray(wanted) && wanted.length > 0;
-      const hasPledge = Array.isArray(pledges) && pledges.length > 0;
-      const hasAccidents = Array.isArray(accidents) && accidents.length > 0;
-      const hasTaxi = (Array.isArray(taxiRecords) && taxiRecords.length > 0) || Boolean(gosData?.isTaxi);
+      document.getElementById("chk_restrict").checked = !isRestricted;
+      setPill("pill_restrict", isRestricted ? `Запретов: ${restrictions.length || 'Да'}` : "Чисто", isRestricted ? "bad" : "ok");
 
-      // Проверка скрутки пробега
-      let rollbackDetected = false;
-      if (Array.isArray(mileages) && mileages.length > 1) {
-        for (let i = 1; i < mileages.length; i++) {
-          const prev = Number(mileages[i - 1].mileage || mileages[i - 1].value || 0);
-          const curr = Number(mileages[i].mileage || mileages[i].value || 0);
-          if (prev > 0 && curr > 0 && curr < prev) {
-            rollbackDetected = true;
-            break;
-          }
+      document.getElementById("chk_wanted").checked = !isWanted;
+      setPill("pill_wanted", isWanted ? "В РОЗЫСКЕ" : "Чисто", isWanted ? "bad" : "ok");
+
+      // Залог ФНП
+      const pledges = extractArray(apiMap.pledge, ['pledges', 'notifications']);
+      const isPledged = pledges.length > 0 || apiMap.pledge?.is_pledged === true || apiMap.pledge?.found === true;
+      document.getElementById("chk_pledge").checked = !isPledged;
+      setPill("pill_pledge", isPledged ? `В залоге (${pledges.length || 1})` : "Чисто", isPledged ? "bad" : "ok");
+
+      // Лизинг
+      const leasings = extractArray(apiMap.lizing, ['contracts', 'leases', 'lizing']);
+      const isLeased = leasings.length > 0 || apiMap.lizing?.found === true;
+      document.getElementById("chk_lizing").checked = !isLeased;
+      setPill("pill_lizing", apiMap.lizing ? (isLeased ? `Лизинг (${leasings.length})` : "Чисто") : "Не запрашивалось", isLeased ? "warn" : (apiMap.lizing ? "ok" : ""));
+
+      // ЭПТС и таможня
+      const elptsFound = apiMap.elpts?.found === true || Boolean(apiMap.elpts?.elptsNumber || apiMap.elpts?.status);
+      document.getElementById("chk_elpts").checked = true;
+      setPill("pill_elpts", apiMap.elpts ? (elptsFound ? (apiMap.elpts.status || "Найден") : "Бумажный ПТС") : "Не запрашивалось", apiMap.elpts ? "ok" : "");
+
+      const customsList = extractArray(apiMap.customs, ['customs', 'declarations']);
+      const customsFound = customsList.length > 0 || apiMap.customs?.found === true;
+      document.getElementById("chk_customs").checked = true;
+      setPill("pill_customs", apiMap.customs ? (customsFound ? "Ввоз / ФТС" : "РФ / Без ФТС") : "Не запрашивалось", apiMap.customs ? "ok" : "");
+
+      // ДТП
+      const accidents = extractArray(apiMap.accidents, ['accidents', 'events']);
+      document.getElementById("chk_accidents").checked = accidents.length === 0;
+      setPill("pill_accidents", accidents.length ? `ДТП: ${accidents.length}` : "Без ДТП", accidents.length ? "warn" : "ok");
+
+      // Пробеги ЕАИСТО
+      const mileages = extractArray(apiMap.probeg, ['mileages', 'inspections', 'cards']);
+      let rollback = false;
+      const sortedM = [...mileages].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      for (let i = 1; i < sortedM.length; i++) {
+        const prev = Number(sortedM[i - 1].mileage || sortedM[i - 1].value || 0);
+        const curr = Number(sortedM[i].mileage || sortedM[i].value || 0);
+        if (prev > 0 && curr > 0 && curr < prev) {
+          rollback = true;
+          break;
         }
       }
+      document.getElementById("chk_probeg").checked = !rollback;
+      setPill("pill_probeg", rollback ? "СКРУТКА ПРОБЕГА!" : (mileages.length ? `Фиксаций: ${mileages.length}` : "Нет карт ТО"), rollback ? "bad" : "ok");
 
-      // Автоматически проставляем чекбоксы и бейджи в Разделе 03
-      document.getElementById("chk_restrict").checked = !hasRestrict;
-      setPill("pill_restrict", hasRestrict ? `Запретов: ${restrictions.length}` : "Чисто", hasRestrict ? "bad" : "ok");
+      // Объявления о продаже
+      const offers = extractArray(apiMap.offers, ['offers', 'ads', 'listings']);
+      document.getElementById("chk_offers").checked = true;
+      setPill("pill_offers", apiMap.offers ? (offers.length ? `Найдено: ${offers.length}` : "Не найдено") : "Не запрашивалось", offers.length ? "warn" : (apiMap.offers ? "ok" : ""));
 
-      document.getElementById("chk_wanted").checked = !hasWanted;
-      setPill("pill_wanted", hasWanted ? "В РОЗЫСКЕ" : "Чисто", hasWanted ? "bad" : "ok");
-
-      document.getElementById("chk_pledge").checked = !hasPledge;
-      setPill("pill_pledge", hasPledge ? `В залоге (${pledges.length})` : "Чисто", hasPledge ? "bad" : "ok");
-
-      document.getElementById("chk_accidents").checked = !hasAccidents;
-      setPill("pill_accidents", hasAccidents ? `ДТП: ${accidents.length}` : "Без ДТП", hasAccidents ? "warn" : "ok");
-
-      document.getElementById("chk_probeg").checked = !rollbackDetected;
-      setPill("pill_probeg", rollbackDetected ? "Скрутка!" : (mileages.length ? `Записей: ${mileages.length}` : "Ок"), rollbackDetected ? "bad" : "ok");
-
-      const ownersCount = Array.isArray(owners) ? owners.length : 0;
-      document.getElementById("chk_owners").checked = ownersCount > 0;
-      setPill("pill_owners", ownersCount ? `Владельцев: ${ownersCount}` : "Нет данных", ownersCount ? "ok" : "");
-      if (ownersCount > 0) {
+      // Владельцы (из score.ownershipPeriods или reg.ownershipPeriods)
+      const owners = extractArray(apiMap.score, ['ownershipPeriods', 'periods']).length
+        ? extractArray(apiMap.score, ['ownershipPeriods', 'periods'])
+        : extractArray(apiMap.reg, ['ownershipPeriods', 'periods']);
+      document.getElementById("chk_owners").checked = owners.length > 0;
+      setPill("pill_owners", owners.length ? `Владельцев: ${owners.length}` : "Нет данных", owners.length ? "ok" : "");
+      if (owners.length > 0) {
         const sel = document.getElementById("ownership");
-        sel.value = ownersCount >= 4 ? "4 и более" : String(ownersCount);
+        sel.value = owners.length >= 4 ? "4 и более" : String(owners.length);
       }
 
-      document.getElementById("chk_taxi").checked = !hasTaxi;
-      setPill("pill_taxi", hasTaxi ? "Найдено такси" : "Чисто", hasTaxi ? "warn" : "ok");
+      // Такси и каршеринг
+      const taxiArr = extractArray(apiMap.taxi, ['licenses', 'permits']);
+      const sharingArr = extractArray(apiMap.sharing, ['uses', 'operators']);
+      const isTaxi = taxiArr.length > 0 || apiMap.taxi?.found === true || gosData?.isTaxi === true;
+      const isSharing = sharingArr.length > 0 || apiMap.sharing?.found === true;
+      document.getElementById("chk_taxi").checked = !isTaxi && !isSharing;
+      setPill(
+        "pill_taxi",
+        (isTaxi || isSharing) ? [isTaxi ? 'Такси' : '', isSharing ? 'Каршеринг' : ''].filter(Boolean).join(' + ') : "Чисто",
+        (isTaxi || isSharing) ? "bad" : "ok"
+      );
 
-      document.getElementById("chk_customs").checked = Boolean(regRes?.success === 1);
-      setPill("pill_customs", regRes?.success === 1 ? "Проверено" : "Нет данных", regRes?.success === 1 ? "ok" : "");
+      // ОСАГО
+      const osagoCur = extractArray(apiMap.osago, ['policies']);
+      const osagoOld = extractArray(apiMap.osagoHist, ['policies']);
+      const allOsago = [...osagoCur, ...osagoOld];
+      const osagoTaxi = allOsago.some(p => String(p.purpose || p.usePurpose || '').toLowerCase().includes('такси'));
+      document.getElementById("chk_osago").checked = !osagoTaxi;
+      setPill("pill_osago", apiMap.osago ? (osagoTaxi ? "В ОСАГО: Такси!" : (allOsago.length ? `Полисов: ${allOsago.length}` : "Проверено")) : "Не запрашивалось", osagoTaxi ? "warn" : (apiMap.osago ? "ok" : ""));
 
-      // Сводка в Разделе 01
-      const redAlerts = [];
-      const warnAlerts = [];
-      if (hasWanted) redAlerts.push("Автомобиль числится в РОЗЫСКЕ!");
-      if (hasRestrict) redAlerts.push(`Действующие запреты на рег. действия: ${restrictions.length} шт.`);
-      if (hasPledge) redAlerts.push(`Автомобиль в ЗАЛОГЕ (реестр ФНП): ${pledges.length} шт.`);
-      if (rollbackDetected) warnAlerts.push("Обнаружено уменьшение пробега в истории ТО.");
-      if (hasAccidents) warnAlerts.push(`Зафиксированы ДТП по базе ГИБДД: ${accidents.length} шт.`);
-      if (hasTaxi) warnAlerts.push("Найдены разрешения на работу в такси.");
+      // Сервис
+      const services = extractArray(apiMap.service, ['visits', 'works', 'services']);
+      document.getElementById("chk_service").checked = true;
+      setPill("pill_service", apiMap.service ? (services.length ? `Визитов: ${services.length}` : "Нет записей") : "Не запрашивалось", apiMap.service ? "ok" : "");
 
-      const engineNum = engineRes?.engineNumber || engineRes?.engine_number || veh.engineNumber || "—";
+      // Суды / арбитраж
+      const lawsuits = extractArray(apiMap.lawsuits, ['cases', 'lawsuits']);
+      document.getElementById("chk_lawsuits").checked = lawsuits.length === 0;
+      setPill("pill_lawsuits", apiMap.lawsuits ? (lawsuits.length ? `Дел: ${lawsuits.length}` : "Чисто") : "Не запрашивалось", lawsuits.length ? "warn" : (apiMap.lawsuits ? "ok" : ""));
 
-      if (redAlerts.length) {
-        result.className = "result danger";
-      } else if (warnAlerts.length) {
-        result.className = "result warning";
-      } else {
-        result.className = "result success";
+      // Рыночная оценка в поле цены
+      const marketAvg = apiMap.price?.avg || apiMap.price?.priceAvg || apiMap.price?.data?.avg;
+      if (marketAvg && !value("price")) {
+        document.getElementById("price").value = Math.round(Number(marketAvg));
       }
 
+      // Итоговый баннер в Разделе 01
+      const redFlags = [];
+      const warnFlags = [];
+      if (isWanted) redFlags.push("Автомобиль в РОЗЫСКЕ ГИБДД!");
+      if (isRestricted) redFlags.push(`Запреты на регистрационные действия: ${restrictions.length || 1} шт.`);
+      if (isPledged) redFlags.push(`Автомобиль в ЗАЛОГЕ (реестр ФНП): ${pledges.length || 1} шт.`);
+      if (rollback) warnFlags.push("Выявлена СКРУТКА ПРОБЕГА по базе техосмотров ЕАИСТО.");
+      if (isTaxi || isSharing || osagoTaxi) warnFlags.push("Обнаружены следы работы в ТАКСИ или КАРШЕРИНГЕ.");
+      if (isLeased) warnFlags.push(`Найдены записи о ЛИЗИНГЕ (${leasings.length}). Проверьте закрытие договора.`);
+      if (accidents.length) warnFlags.push(`Зафиксированы ДТП по базе ГИБДД: ${accidents.length} шт.`);
+
+      const engineNum = apiMap.autopark?.engineNumber || apiMap.autopark?.engine_number || veh.engineNumber || "—";
+      const ptsNum = veh.pts ? (typeof veh.pts === 'string' ? veh.pts : [veh.pts.series, veh.pts.number].filter(Boolean).join(' ')) : '—';
+
+      result.className = redFlags.length ? "result danger" : (warnFlags.length ? "result warning" : "result success");
       result.innerHTML = `
-        <strong>${redAlerts.length ? "СТОП-ФАКТОР: есть критические ограничения" : (warnAlerts.length ? "ВНИМАНИЕ: есть нюансы для торга" : "Юридически чисто по проверенным базам")}</strong><br>
-        VIN / Кузов: <b>${escapeHtml(normalizedId)}</b> · Номер двигателя: <b>${escapeHtml(String(engineNum))}</b><br>
-        ${[...redAlerts, ...warnAlerts].map(a => `• ${escapeHtml(a)}`).join("<br>")}
-        <div class="muted" style="font-size:12px; margin-top:6px;">Стоимость запроса по базам: ${totalCost.toFixed(2)} ₽</div>
+        <strong>${redFlags.length ? "СТОП-ФАКТОР: критические ограничения" : (warnFlags.length ? "ВНИМАНИЕ: есть замечания для торга" : "Юридически чисто по всем проверенным базам")}</strong><br>
+        VIN / Кузов: <b>${escapeHtml(normalizedId)}</b> · Номер ДВС: <b>${escapeHtml(String(engineNum))}</b> · ПТС: <b>${escapeHtml(ptsNum)}</b><br>
+        ${[...redFlags, ...warnFlags].map(f => `• ${escapeHtml(f)}`).join("<br>")}
+        <div class="muted" style="font-size:12px; margin-top:6px;">
+          Статус учёта: ${escapeHtml(apiMap.score?.recordStatus || '—')} · Списано за отчёт: <b>${totalCost.toFixed(2)} ₽</b>
+        </div>
       `;
 
-      // Подробная расшифровка в Разделе 03
+      // Подробная расшифровка всех блоков в Разделе 03
       let detailsHtml = "";
 
-      if (hasRestrict) {
-        detailsHtml += `<div class="detail-box" style="border-color:#f8caca;">
-          <strong>Ограничения регистрации (${restrictions.length}):</strong><br>
-          ${restrictions.map(r => `• ${escapeHtml(r.type || "Запрет")} от ${escapeHtml(r.date || "—")} (${escapeHtml(r.initiator || r.region || "—")}) — ${escapeHtml(r.reason || "")}`).join("<br>")}
-          ${fsspList.map(f => `<div style="margin-top:6px;"><b>Расшифровка долга по ${escapeHtml(f.ipNum)}:</b><pre>${escapeHtml(JSON.stringify(f.data, null, 2))}</pre></div>`).join("")}
+      // Блок характеристик и рыночной цены
+      const marketMin = apiMap.price?.min || apiMap.price?.priceMin;
+      const marketMax = apiMap.price?.max || apiMap.price?.priceMax;
+      const plateHist = extractArray(apiMap.plates, ['plates', 'history']);
+      detailsHtml += `<div class="detail-box">
+        <h3>Сводка ТС, комплектация и рынок</h3>
+        <div class="kv-grid">
+          <div class="kv-item"><span>Двигатель / Мощность:</span> <b>${escapeHtml([veh.engineVolume, veh.powerHp ? veh.powerHp + ' л.с.' : ''].filter(Boolean).join(' / ') || '—')}</b></div>
+          <div class="kv-item"><span>КПП / Привод:</span> <b>${escapeHtml([apiMap.decode?.transmission, apiMap.decode?.drive].filter(Boolean).join(' / ') || '—')}</b></div>
+          <div class="kv-item"><span>Цвет / Страна:</span> <b>${escapeHtml([veh.color, apiMap.decode?.country].filter(Boolean).join(' / ') || '—')}</b></div>
+          <div class="kv-item"><span>Рыночная вилка:</span> <b>${marketAvg ? `${Number(marketMin || marketAvg).toLocaleString('ru-RU')} — ${Number(marketMax || marketAvg).toLocaleString('ru-RU')} ₽ (ср. ${Number(marketAvg).toLocaleString('ru-RU')} ₽)` : '—'}</b></div>
+          ${plateHist.length ? `<div class="kv-item" style="grid-column:1/-1"><span>История госномеров:</span> <b>${plateHist.map(p => escapeHtml(typeof p === 'string' ? p : (p.plate || p.number || ''))).join(' → ')}</b></div>` : ''}
+        </div>
+      </div>`;
+
+      // Блок ограничений и ФССП
+      if (isRestricted) {
+        detailsHtml += `<div class="detail-box" style="border-color:#f8caca; background:#fffafa;">
+          <h3>Ограничения ГИБДД и долги приставов (${restrictions.length})</h3>
+          ${restrictions.map(r => `
+            <div class="detail-item">
+              <b>${escapeHtml(r.restriction_name || r.type || 'Запрет на рег. действия')}</b> от ${escapeHtml(r.enforcement_date || r.date || '—')}<br>
+              Инициатор: ${escapeHtml(r.initiator || r.region || '—')} ${r.enforcement_number ? `· ИП: <b>${escapeHtml(r.enforcement_number)}</b>` : ''}<br>
+              ${r.reason ? `Основание: ${escapeHtml(r.reason)}` : ''}
+            </div>
+          `).join('')}
+          ${fsspFromRestrict.map(f => {
+            const sum = f.data?.summary;
+            const procs = extractArray(f.data, ['proceedings']);
+            return `<div class="detail-item">
+              <b>Детали по исполнительному производству ${escapeHtml(f.ipNum)}:</b><br>
+              ${sum ? `Действующих: ${sum.active || 0} · Сумма долга: <b>${Number(sum.activeDebt || 0).toLocaleString('ru-RU')} ₽</b><br>` : ''}
+              ${procs.map(p => `• ${escapeHtml(p.subject?.title || p.subject?.kindName || 'Долг')} — <b>${Number(p.debtTotal || 0).toLocaleString('ru-RU')} ₽</b> (${escapeHtml(p.bailiffs?.name || '')})`).join('<br>')}
+            </div>`;
+          }).join('')}
         </div>`;
       }
 
-      if (ownersCount) {
+      // Блок владельцев
+      if (owners.length) {
         detailsHtml += `<div class="detail-box">
-          <strong>Периоды владения (${ownersCount}):</strong><br>
-          ${owners.map((o, i) => `${i + 1}. ${escapeHtml(o.ownerType || o.owner_type || "Владелец")}: ${escapeHtml(o.from || o.start_date || "?")} — ${escapeHtml(o.to || o.end_date || "по н.в.")}`).join("<br>")}
+          <h3>Периоды владения (${owners.length})</h3>
+          ${owners.map((o, i) => `
+            <div class="detail-item">
+              <b>${i + 1}. ${escapeHtml(o.personType || o.ownerType || 'Собственник')}</b>:
+              ${escapeHtml(o.from || o.startDate || '?')} — ${escapeHtml(o.to || o.endDate || 'по настоящее время')}
+              ${o.lastOperation ? ` <span class="muted">(${escapeHtml(o.lastOperation)})</span>` : ''}
+            </div>
+          `).join('')}
         </div>`;
       }
 
-      if (Array.isArray(mileages) && mileages.length) {
+      // Блок пробегов ЕАИСТО
+      if (sortedM.length) {
         detailsHtml += `<div class="detail-box">
-          <strong>Фиксации пробега:</strong><br>
-          ${mileages.map(m => `• ${escapeHtml(m.date || "—")}: <b>${Number(m.mileage || m.value || 0).toLocaleString("ru-RU")} км</b> (${escapeHtml(m.source || "ТО")})`).join("<br>")}
+          <h3>Пробеги по техосмотрам ЕАИСТО (${sortedM.length})</h3>
+          ${sortedM.map(m => `
+            <div class="detail-item">
+              ${escapeHtml(m.date || '—')}: <b>${Number(m.mileage || m.value || 0).toLocaleString('ru-RU')} км</b>
+              ${m.cardNumber ? ` <span class="muted">(ДК № ${escapeHtml(m.cardNumber)})</span>` : ''}
+            </div>
+          `).join('')}
         </div>`;
       }
 
-      detailsHtml += `<details><summary>Показать полный технический ответ API (JSON)</summary><pre>${escapeHtml(JSON.stringify(lastApiRaw, null, 2))}</pre></details>`;
+      // Блок объявлений о продаже
+      if (offers.length) {
+        detailsHtml += `<div class="detail-box">
+          <h3>История объявлений о продаже (${offers.length})</h3>
+          ${offers.map(ad => `
+            <div class="detail-item">
+              <b>${escapeHtml(ad.date || ad.createdAt || '—')}</b> ·
+              Цена: <b>${ad.price ? Number(ad.price).toLocaleString('ru-RU') + ' ₽' : '—'}</b> ·
+              Пробег: <b>${ad.mileage ? Number(ad.mileage).toLocaleString('ru-RU') + ' км' : '—'}</b>
+              ${ad.city || ad.region ? ` (${escapeHtml(ad.city || ad.region)})` : ''}
+            </div>
+          `).join('')}
+        </div>`;
+      }
+
+      // Блок ДТП
+      if (accidents.length) {
+        detailsHtml += `<div class="detail-box">
+          <h3>Зафиксированные ДТП в ГИБДД (${accidents.length})</h3>
+          ${accidents.map(a => `
+            <div class="detail-item">
+              <b>${escapeHtml(a.date || a.accidentDate || '—')}</b> — ${escapeHtml(a.type || a.accidentType || 'ДТП')}
+              ${a.region ? ` (${escapeHtml(a.region)})` : ''}
+              ${a.damagePoints ? `<br><span class="muted">Повреждения: ${escapeHtml(JSON.stringify(a.damagePoints))}</span>` : ''}
+            </div>
+          `).join('')}
+        </div>`;
+      }
+
+      // Блок ОСАГО и Сервисной истории
+      if (allOsago.length || services.length) {
+        detailsHtml += `<div class="detail-box">
+          <h3>Полисы ОСАГО и сервисные визиты</h3>
+          ${allOsago.map(p => `
+            <div class="detail-item">
+              ОСАГО ${escapeHtml([p.series, p.number].filter(Boolean).join(' '))} (${escapeHtml(p.insurer || p.company || 'СК')}) —
+              с ${escapeHtml(p.startDate || '?')} по ${escapeHtml(p.endDate || '?')}
+              ${p.purpose ? ` · Цель: <b>${escapeHtml(p.purpose)}</b>` : ''}
+            </div>
+          `).join('')}
+          ${services.map(s => `
+            <div class="detail-item">
+              Сервис ${escapeHtml(s.date || '—')}: ${escapeHtml(s.description || s.works || 'ТО / ремонт')}
+              ${s.mileage ? ` (${Number(s.mileage).toLocaleString('ru-RU')} км)` : ''}
+            </div>
+          `).join('')}
+        </div>`;
+      }
+
+      // Плюсы и минусы модели
+      const pros = extractArray(apiMap.prosCons, ['pros']);
+      const cons = extractArray(apiMap.prosCons, ['cons']);
+      if (pros.length || cons.length) {
+        detailsHtml += `<div class="detail-box">
+          <h3>Типовые плюсы и слабые места модели</h3>
+          ${pros.length ? `<div class="detail-item"><b>Плюсы:</b> ${pros.map(escapeHtml).join('; ')}</div>` : ''}
+          ${cons.length ? `<div class="detail-item"><b>На что смотреть:</b> ${cons.map(escapeHtml).join('; ')}</div>` : ''}
+        </div>`;
+      }
+
+      detailsHtml += `<details><summary>Показать полный технический ответ API (JSON по всем блокам)</summary><pre>${escapeHtml(JSON.stringify(lastApiRaw, null, 2))}</pre></details>`;
       document.getElementById("historyDetails").innerHTML = detailsHtml;
 
     } catch (err) {
@@ -789,7 +1088,7 @@
   }
 
   async function checkOwner() {
-    const fio = value("owner");
+    const fioRaw = value("owner");
     const birth = value("ownerBirth");
     const region = value("ownerRegion");
     const inn = value("ownerInn");
@@ -797,7 +1096,7 @@
     const out = document.getElementById("ownerResult");
     const btn = document.getElementById("btnCheckOwner");
 
-    if (!fio && !inn && !sts) {
+    if (!fioRaw && !inn && !sts) {
       out.className = "result warning";
       out.style.display = "block";
       out.textContent = "Укажите ФИО собственника, ИНН или номер СТС для проверки.";
@@ -805,67 +1104,117 @@
     }
 
     btn.disabled = true;
-    btn.textContent = "Проверяем ФССП и штрафы...";
+    btn.textContent = "Проверяем ФССП и ГИС ГМП...";
     out.className = "result";
     out.style.display = "block";
-    out.textContent = "Выполняется запрос в базу судебных приставов и штрафов...";
+    out.textContent = "Выполняется запрос в банк исполнительных производств ФССП и базу штрафов...";
 
     try {
       const tasks = [];
+      let ownerCost = 0;
 
-      if (inn || fio) {
-        const params = inn ? { inn } : { fio, birth_date: birth, region };
-        tasks.push(apiGet("enforcement", params).then(data => ({ type: "fssp", data })));
+      if (inn || fioRaw) {
+        const params = {};
+        if (inn) {
+          params.inn = inn;
+        } else {
+          const parts = fioRaw.split(/\s+/);
+          if (parts[0]) params.lastName = parts[0];
+          if (parts[1]) params.firstName = parts[1];
+          if (parts.slice(2).length) params.middleName = parts.slice(2).join(' ');
+          if (birth) params.birthDate = birth;
+          if (region) params.region = region;
+        }
+        // Используем POST для безопасности персональных данных
+        tasks.push(apiRequest("enforcement", params, true).then(data => {
+          ownerCost += getCharged(data);
+          return { type: "fssp", data };
+        }));
       }
 
-      if (sts) {
-        tasks.push(apiGet("fines", { sts }).then(data => ({ type: "fines", data })));
+      if (sts || inn) {
+        const fParams = sts ? { sts } : { inn };
+        tasks.push(apiRequest("fines-gmp", fParams).then(data => {
+          ownerCost += getCharged(data);
+          return { type: "fines", data };
+        }));
       }
 
       const resList = await Promise.all(tasks);
       const fsspObj = resList.find(x => x.type === "fssp")?.data;
       const finesObj = resList.find(x => x.type === "fines")?.data;
 
-      const proceedings = fsspObj?.proceedings || fsspObj?.records || fsspObj?.items || [];
-      const fines = finesObj?.fines || finesObj?.records || [];
+      const proceedings = extractArray(fsspObj, ['proceedings']);
+      const activeProcs = proceedings.filter(p => p.status !== 'closed');
+      const totalDebt = fsspObj?.summary?.activeDebt ?? activeProcs.reduce((s, p) => s + (Number(p.debtTotal || 0)), 0);
 
-      const hasDebt = Array.isArray(proceedings) && proceedings.length > 0;
-      const hasFines = Array.isArray(fines) && fines.length > 0;
+      const fines = extractArray(finesObj, ['fines', 'charges']);
+      const finesSum = fines.reduce((s, f) => s + (Number(f.amount || f.sum || 0)), 0);
 
-      out.className = (hasDebt || hasFines) ? "result warning" : "result success";
+      const hasProblems = activeProcs.length > 0 || fines.length > 0 || (fsspObj?.success === 0);
+      out.className = (activeProcs.length > 0 || fines.length > 0) ? "result danger" : "result success";
 
       let html = `<strong>Результаты проверки собственника:</strong><br>`;
       if (fsspObj) {
-        const sumDebt = proceedings.reduce((s, p) => s + (Number(p.debt || p.amount || p.sum || 0)), 0);
-        html += `• ФССП (приставы): ${hasDebt ? `найдено производств — <b>${proceedings.length}</b> на сумму <b>${sumDebt.toLocaleString("ru-RU")} ₽</b>` : "долгов не найдено"}<br>`;
+        if (fsspObj.success === 0 && fsspObj.error) {
+          html += `• ФССП: <span style="color:var(--red)">${escapeHtml(fsspObj.error)}</span><br>`;
+        } else {
+          html += `• ФССП (судебные приставы): ${activeProcs.length
+            ? `действующих производств — <b>${activeProcs.length}</b> (всего в базе: ${proceedings.length}) на сумму <b>${Number(totalDebt).toLocaleString("ru-RU")} ₽</b>`
+            : "действующих долгов у приставов не найдено"}<br>`;
+        }
       }
       if (finesObj) {
-        html += `• Штрафы ГИБДД по СТС: ${hasFines ? `найдено неоплаченных — <b>${fines.length}</b>` : "неоплаченных штрафов не найдено"}<br>`;
+        html += `• Неоплаченные штрафы ГИС ГМП: ${fines.length
+          ? `найдено <b>${fines.length} шт.</b> на сумму <b>${finesSum.toLocaleString("ru-RU")} ₽</b>`
+          : "неоплаченных штрафов не найдено"}<br>`;
       }
-      html += `<details><summary>Подробные данные по собственнику (JSON)</summary><pre>${escapeHtml(JSON.stringify({ fsspObj, finesObj }, null, 2))}</pre></details>`;
+
+      if (activeProcs.length) {
+        html += `<div class="detail-box" style="margin-top:8px;">
+          <h3>Действующие долги ФССП</h3>
+          ${activeProcs.map(p => `
+            <div class="detail-item">
+              <b>${escapeHtml(p.number || 'ИП')}</b> от ${escapeHtml(p.openedAt || '—')} — <b>${Number(p.debtTotal || 0).toLocaleString('ru-RU')} ₽</b><br>
+              Предмет: ${escapeHtml(p.subject?.title || p.subject?.kindName || '—')}<br>
+              <span class="muted">${escapeHtml(p.bailiffs?.name || '')}</span>
+            </div>
+          `).join('')}
+        </div>`;
+      }
+
+      if (fines.length) {
+        html += `<div class="detail-box" style="margin-top:8px;">
+          <h3>Неоплаченные штрафы</h3>
+          ${fines.map(f => `
+            <div class="detail-item">
+              <b>${Number(f.amount || f.sum || 0).toLocaleString('ru-RU')} ₽</b> — ${escapeHtml(f.article || f.koap || f.purpose || 'Штраф ГИБДД')}
+              ${f.date ? ` (${escapeHtml(f.date)})` : ''}
+            </div>
+          `).join('')}
+        </div>`;
+      }
+
+      html += `<div class="muted" style="font-size:12px; margin-top:6px;">Стоимость проверки собственника: ${ownerCost.toFixed(2)} ₽</div>`;
+      html += `<details><summary>Полный ответ API по собственнику (JSON)</summary><pre>${escapeHtml(JSON.stringify({ fsspObj, finesObj }, null, 2))}</pre></details>`;
       out.innerHTML = html;
     } catch (err) {
       out.className = "result danger";
       out.textContent = "Ошибка при проверке собственника: " + err.message;
     } finally {
       btn.disabled = false;
-      btn.textContent = "Проверить собственника (ФССП и штрафы)";
+      btn.textContent = "Пробить собственника (ФССП приставы + штрафы ГИС ГМП)";
     }
   }
 
   function makeReport() {
-    const checked = document.querySelectorAll(
-      '#historyChecks input:checked, #techChecks input:checked'
-    ).length;
-
-    const total = document.querySelectorAll(
-      '#historyChecks input, #techChecks input'
-    ).length;
+    const checked = document.querySelectorAll('#historyChecks input:checked, #techChecks input:checked').length;
+    const total = document.querySelectorAll('#historyChecks input, #techChecks input').length;
 
     const status = document.getElementById("status");
     const result = document.getElementById("reportResult");
 
-    status.textContent = checked + " из " + total + " пунктов отмечено";
+    status.textContent = checked + " из " + total + " пунктов в норме";
     status.className = checked === total ? "status good" : "status";
 
     result.style.display = "block";
@@ -877,21 +1226,21 @@
       (value("plate") ? " · Госномер: " + escapeHtml(value("plate")) : "") + "<br>" +
       "Собственник: " + escapeHtml(value("owner") || "Не указан") +
       (value("ownership") ? " · Владельцев: " + escapeHtml(value("ownership")) : "") + "<br>" +
-      "Отмечено пунктов: " + checked + " из " + total + "<br>" +
+      "Пунктов без замечаний: " + checked + " из " + total + "<br>" +
       "Решение: <b>" + escapeHtml(value("decision") || "Не принято") + "</b>" +
-      (value("finalPrice") ? "<br>Предложение дилера: <b>" + Number(value("finalPrice")).toLocaleString("ru-RU") + " ₽</b>" : "");
+      (value("finalPrice") ? "<br>Итоговая цена выкупа: <b>" + Number(value("finalPrice")).toLocaleString("ru-RU") + " ₽</b>" : "");
   }
 
   function copySummary() {
     const text = [
-      `TRADE-IN DESK — Карточка осмотра`,
+      `TRADE-IN DESK — Карточка оценки`,
       `Авто: ${value("brand") || "—"} ${value("year") ? "(" + value("year") + " г.)" : ""}`,
       `VIN: ${value("vin") || "—"} | Госномер: ${value("plate") || "—"}`,
-      `Пробег: ${value("mileage") ? Number(value("mileage")).toLocaleString("ru-RU") + " км" : "—"}`,
+      `Пробег заявленный: ${value("mileage") ? Number(value("mileage")).toLocaleString("ru-RU") + " км" : "—"}`,
       `Собственник: ${value("owner") || "—"} | Владельцев: ${value("ownership") || "—"}`,
       `Решение: ${value("decision") || "Не принято"}`,
-      value("finalPrice") ? `Предложение дилера: ${Number(value("finalPrice")).toLocaleString("ru-RU")} ₽` : null,
-      value("notes") ? `Комментарий: ${value("notes")}` : null
+      value("finalPrice") ? `Цена выкупа: ${Number(value("finalPrice")).toLocaleString("ru-RU")} ₽` : null,
+      value("notes") ? `Комментарии: ${value("notes")}` : null
     ].filter(Boolean).join("\n");
 
     navigator.clipboard.writeText(text).then(() => {
@@ -914,23 +1263,15 @@
   function clearForm() {
     if (!confirm("Очистить все поля формы?")) return;
 
-    document.querySelectorAll("input, textarea").forEach(function (el) {
-      if (el.type === "checkbox") {
-        el.checked = false;
-      } else {
-        el.value = "";
-      }
+    document.querySelectorAll("input, textarea").forEach(el => {
+      if (el.type === "checkbox") el.checked = false;
+      else el.value = "";
     });
 
-    document.querySelectorAll("select").forEach(function (el) {
-      el.selectedIndex = 0;
-    });
+    document.querySelectorAll("select").forEach(el => el.selectedIndex = 0);
+    document.querySelectorAll(".result").forEach(el => el.style.display = "none");
 
-    document.querySelectorAll(".result").forEach(function (el) {
-      el.style.display = "none";
-    });
-
-    document.querySelectorAll(".pill").forEach(function (el) {
+    document.querySelectorAll(".pill").forEach(el => {
       el.textContent = "Не проверено";
       el.className = "pill";
     });
