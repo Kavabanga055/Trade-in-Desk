@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Trade-In Desk — Проверка автомобиля</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #778196;
+      --blue: #2864e8;
+      --dark: #101827;
+      --line: #e7ebf1;
+      --green: #16845b;
+      --orange: #d88928;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    header {
+      background: var(--dark);
+      color: white;
+      padding: 22px 18px;
+    }
+
+    .header-inner, main {
+      width: min(100% - 28px, 1050px);
+      margin: auto;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -.5px;
+    }
+
+    .brand span { color: #79a4ff; }
+
+    .subtitle {
+      color: #b8c3d5;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    main { padding: 20px 0 45px; }
+
+    .intro { margin: 5px 0 18px; }
+
+    h1 {
+      font-size: 25px;
+      margin: 0 0 7px;
+    }
+
+    .muted { color: var(--muted); font-size: 14px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      padding: 19px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 15px rgba(25, 40, 70, .035);
+    }
+
+    h2 {
+      font-size: 17px;
+      margin: 0 0 17px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 650;
+      margin-bottom: 7px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #dce2eb;
+      border-radius: 11px;
+      background: #fff;
+      padding: 13px;
+      font-size: 16px;
+      color: var(--text);
+      outline: none;
+      min-width: 0;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(40,100,232,.10);
+    }
+
+    button {
+      border: 0;
+      border-radius: 11px;
+      padding: 14px 17px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: var(--blue);
+      color: white;
+      width: 100%;
+    }
+
+    .secondary {
+      background: #edf2ff;
+      color: var(--blue);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 5px;
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      background: white;
+      color: #59647a;
+      border: 1px solid var(--line);
+      padding: 11px 14px;
+    }
+
+    .tab.active {
+      background: var(--dark);
+      color: white;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    .check-row:last-child { border-bottom: 0; }
+
+    .check-row input {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--blue);
+    }
+
+    .status {
+      display: inline-block;
+      border-radius: 20px;
+      background: #fff4df;
+      color: #9a6419;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status.good {
+      background: #e4f6ed;
+      color: var(--green);
+    }
+
+    .result {
+      display: none;
+      background: #f0f5ff;
+      border: 1px solid #d9e5ff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 15px;
+    }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      .card { padding: 16px; }
+      h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">TRADE-IN <span>DESK</span></div>
+    <div class="subtitle">Рабочее пространство отдела Trade-In</div>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>Проверка автомобиля</h1>
+    <div class="muted">Карточка автомобиля и результаты проверки</div>
+  </section>
+
+  <section class="card">
+    <h2>01. Данные автомобиля</h2>
+
+    <div class="grid">
+      <div class="field">
+        <label for="vin">VIN номер</label>
+        <input id="vin" placeholder="17 символов" maxlength="17">
+      </div>
+
+      <div class="field">
+        <label for="plate">Государственный номер</label>
+        <input id="plate" placeholder="А000АА 000">
+      </div>
+
+      <div class="field">
+        <label for="brand">Марка и модель</label>
+        <input id="brand" placeholder="Например, Kia Sportage">
+      </div>
+
+      <div class="field">
+        <label for="year">Год выпуска</label>
+        <input id="year" type="number" placeholder="2021">
+      </div>
+
+      <div class="field">
+        <label for="mileage">Пробег, км</label>
+        <input id="mileage" type="number" placeholder="85000">
+      </div>
+
+      <div class="field">
+        <label for="price">Желаемая цена, ₽</label>
+        <input id="price" type="number" placeholder="2000000">
+      </div>
+    </div>
+
+    <button class="primary" onclick="checkVehicle()">
+      Подготовить проверку
+    </button>
+
+    <div class="result" id="vehicleResult"></div>
+  </section>
+
+  <section class="card">
+    <h2>02. Собственник автомобиля</h2>
+
+    <div class="grid">
+      <div class="field">
+        <label for="owner">ФИО собственника</label>
+        <input id="owner" placeholder="Фамилия Имя Отчество">
+      </div>
+
+      <div class="field">
+        <label for="phone">Телефон</label>
+        <input id="phone" type="tel" placeholder="+7">
+      </div>
+
+      <div class="field">
+        <label for="ownership">Количество владельцев</label>
+        <select id="ownership">
+          <option value="">Не указано</option>
+          <option>1</option>
+          <option>2</option>
+          <option>3</option>
+          <option>4 и более</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="seller">Кто продаёт автомобиль</label>
+        <select id="seller">
+          <option value="">Выберите</option>
+          <option>Собственник</option>
+          <option>Представитель</option>
+          <option>Юридическое лицо</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="muted">
+      Данные собственника предназначены для внутренней работы
+      и требуют надлежащего основания для обработки.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>03. Проверка истории автомобиля</h2>
+    <div class="muted" style="margin-bottom:12px">
+      Отметьте результаты после фактической проверки.
+    </div>
+
+    <div id="historyChecks">
+      <label class="check-row"><input type="checkbox"> Ограничения регистрации</label>
+      <label class="check-row"><input type="checkbox"> Розыск автомобиля</label>
+      <label class="check-row"><input type="checkbox"> Залог автомобиля</label>
+      <label class="check-row"><input type="checkbox"> История ДТП</label>
+      <label class="check-row"><input type="checkbox"> История пробега</label>
+      <label class="check-row"><input type="checkbox"> Количество владельцев</label>
+      <label class="check-row"><input type="checkbox"> Работа в такси</label>
+      <label class="check-row"><input type="checkbox"> Таможенная история</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>04. Технический осмотр</h2>
+
+    <div id="techChecks">
+      <label class="check-row"><input type="checkbox"> Кузов и лакокрасочное покрытие</label>
+      <label class="check-row"><input type="checkbox"> Геометрия кузова</label>
+      <label class="check-row"><input type="checkbox"> Двигатель</label>
+      <label class="check-row"><input type="checkbox"> Коробка передач</label>
+      <label class="check-row"><input type="checkbox"> Подвеска</label>
+      <label class="check-row"><input type="checkbox"> Электроника</label>
+      <label class="check-row"><input type="checkbox"> Салон и комплектация</label>
+      <label class="check-row"><input type="checkbox"> Шины и диски</label>
+    </div>
+
+    <div class="field" style="margin-top:15px">
+      <label for="notes">Комментарии специалиста</label>
+      <textarea id="notes" rows="4" placeholder="Замечания по автомобилю..."></textarea>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>05. Итог проверки</h2>
+    <div style="margin-bottom:13px">
+      <span class="status" id="status">Проверка не завершена</span>
+    </div>
+
+    <div class="field">
+      <label for="decision">Решение отдела Trade-In</label>
+      <select id="decision">
+        <option value="">Не принято</option>
+        <option>Рекомендован к выкупу</option>
+        <option>Требуется дополнительная проверка</option>
+        <option>Отказ от выкупа</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="finalPrice">Предложение дилера, ₽</label>
+      <input id="finalPrice" type="number" placeholder="Введите сумму">
+    </div>
+
+    <button class="primary" onclick="makeReport()">
+      Сформировать итог проверки
+    </button>
+
+    <div class="result" id="reportResult"></div>
+
+    <div class="actions">
+      <button class="secondary" onclick="window.print()">
+        Печать / PDF
+      </button>
+      <button class="secondary" onclick="clearForm()">
+        Очистить форму
+      </button>
+    </div>
+  </section>
+
+  <footer>
+    Trade-In Desk · Внутренний инструмент отдела Trade-In
+  </footer>
+</main>
+
+<script>
+  function value(id) {
+    return document.getElementById(id).value.trim();
+  }
+
+  function checkVehicle() {
+    const vin = value("vin");
+    const result = document.getElementById("vehicleResult");
+
+    if (vin && vin.length !== 17) {
+      result.style.display = "block";
+      result.textContent = "Проверьте VIN: обычно он содержит 17 символов.";
+      return;
+    }
+
+    result.style.display = "block";
+    result.textContent =
+      "Данные подготовлены. Автоматическая проверка через API пока не подключена.";
+  }
+
+  function makeReport() {
+    const checked = document.querySelectorAll(
+      '#historyChecks input:checked, #techChecks input:checked'
+    ).length;
+
+    const total = document.querySelectorAll(
+      '#historyChecks input, #techChecks input'
+    ).length;
+
+    const status = document.getElementById("status");
+    const result = document.getElementById("reportResult");
+
+    status.textContent = checked + " из " + total + " пунктов отмечено";
+    status.className = checked === total ? "status good" : "status";
+
+    result.style.display = "block";
+    result.innerHTML =
+      "<strong>Карточка проверки сформирована.</strong><br>" +
+      "Автомобиль: " + escapeHtml(value("brand") || "Не указано") + "<br>" +
+      "VIN: " + escapeHtml(value("vin") || "Не указан") + "<br>" +
+      "Отмечено пунктов: " + checked + " из " + total + "<br>" +
+      "Решение: " + escapeHtml(value("decision") || "Не принято") +
+      "<br><br>Это предварительная карточка. Неотмеченные пункты " +
+      "не означают, что проверка пройдена.";
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, function (char) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char];
+    });
+  }
+
+  function clearForm() {
+    if (!confirm("Очистить все поля формы?")) return;
+
+    document.querySelectorAll("input, textarea").forEach(function (el) {
+      if (el.type === "checkbox") {
+        el.checked = false;
+      } else {
+        el.value = "";
+      }
+    });
+
+    document.querySelectorAll("select").forEach(function (el) {
+      el.selectedIndex = 0;
+    });
+
+    document.querySelectorAll(".result").forEach(function (el) {
+      el.style.display = "none";
+    });
+
+    document.getElementById("status").textContent =
+      "Проверка не завершена";
+    document.getElementById("status").className = "status";
+  }
+</script>
+
+</body>
+</html>
