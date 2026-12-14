@@ -22,8 +22,11 @@ const ALLOWED_METHODS = new Set([
   'elpts',
   'customs',
   'customs-fts',
-  'accidents-rt',
   'accidents',
+  'accidents-rt',
+  'europrotocol',
+  'hidden-damage',
+  'recalls',
   'probeg',
   'taxi',
   'sharing',
@@ -53,6 +56,8 @@ function readBody(req) {
   });
 }
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
 
@@ -62,7 +67,6 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Прокси к api.avtovincod.ru (поддерживает GET и POST для персональных данных)
   if (url.pathname === '/api/avtovincod' && (req.method === 'GET' || req.method === 'POST')) {
     const token = process.env.AVTOVINCOD_API_TOKEN;
     if (!token) {
@@ -89,24 +93,34 @@ const server = http.createServer(async (req, res) => {
     }
 
     try {
-      const fetchOptions = {
-        method: req.method,
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Accept': 'application/json'
-        },
-        signal: AbortSignal.timeout(55000)
-      };
-
+      let rawBody = '';
       if (req.method === 'POST') {
-        const rawBody = await readBody(req);
-        fetchOptions.headers['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8';
-        fetchOptions.body = rawBody;
+        rawBody = await readBody(req);
       }
 
-      const apiResponse = await fetch(targetUrl, fetchOptions);
-      const bodyText = await apiResponse.text();
+      const doFetch = async () => {
+        const fetchOptions = {
+          method: req.method,
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/json'
+          },
+          signal: AbortSignal.timeout(60000)
+        };
+        if (req.method === 'POST') {
+          fetchOptions.headers['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8';
+          fetchOptions.body = rawBody;
+        }
+        return fetch(targetUrl, fetchOptions);
+      };
 
+      let apiResponse = await doFetch();
+      if (apiResponse.status === 429) {
+        await sleep(1600);
+        apiResponse = await doFetch();
+      }
+
+      const bodyText = await apiResponse.text();
       res.writeHead(apiResponse.status, {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store'
@@ -123,7 +137,6 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Главная страница
   if (url.pathname === '/' || url.pathname === '/index.html') {
     try {
       const html = await fs.readFile(path.join(__dirname, 'index.html'), 'utf-8');
