@@ -289,6 +289,17 @@
       padding-bottom: 0;
     }
 
+    .diag-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 12.5px;
+    }
+    .diag-row:last-child { border-bottom: none; }
+
     .kv-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -350,7 +361,7 @@
 <header>
   <div class="header-inner">
     <div class="header-top">
-      <div class="brand">TRADE-IN <span>DESK</span></div>
+      <div class="brand">TRADE-IN <span>DESK v3</span></div>
       <div class="balance-badge" id="balanceBadge">Баланс API: —</div>
     </div>
     <div class="subtitle">Рабочее пространство отдела Trade-In · Полный пробив авто и собственника</div>
@@ -582,7 +593,7 @@
   </section>
 
   <footer>
-    Trade-In Desk · Инструмент оценки и выкупа автомобилей
+    Trade-In Desk v3 · Инструмент оценки и выкупа автомобилей
   </footer>
 </main>
 
@@ -591,6 +602,7 @@
   let lastApiRaw = null;
   let pendingAccidentsTaskId = null;
   let lastCheckedIdParam = null;
+  let backgroundPollTimer = null;
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -620,7 +632,6 @@
     return !resp || resp.success === 0 || Boolean(resp.error);
   }
 
-  // Универсальный извлекатель массива записей из ответа AvtoVinCod
   function extractRecords(obj, preferredKeys = []) {
     if (!obj || typeof obj !== 'object') return [];
     const keys = [...preferredKeys, 'records', 'items', 'list', 'events', 'accidents', 'data'];
@@ -628,7 +639,6 @@
       if (Array.isArray(obj[k])) return obj[k];
       if (obj.data && typeof obj.data === 'object' && Array.isArray(obj.data[k])) return obj.data[k];
     }
-    // Если found > 0, но ключ нестандартный — берём первый непустой массив объектов
     for (const val of Object.values(obj)) {
       if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'object') {
         return val;
@@ -672,7 +682,6 @@
     return data;
   }
 
-  // Выполнение пачки запросов порциями по 4 шт., чтобы не ловить 429 RATE_LIMIT
   async function runThrottledBatch(tasks, onProgress) {
     const out = {};
     const chunkSize = 4;
@@ -694,29 +703,30 @@
     document.getElementById("plate").value = "";
   }
 
-  // Опрос асинхронной задачи ДТП ГИБДД (/accidents-rt?task=...)
-  async function pollAccidentsRt(initialResp, idParam, statusCallback) {
-    if (!initialResp || initialResp.status === 'done' || initialResp.success === 0) {
-      return initialResp;
-    }
-    const taskId = initialResp.taskId;
-    if (!taskId) return initialResp;
+  // Фоновый авто-опрос задачи ДТП ГИБДД (/accidents-rt?task=...) до 3 минут
+  function startBackgroundAccidentsPoll(taskId, idParam, normalizedId) {
+    if (backgroundPollTimer) clearInterval(backgroundPollTimer);
+    let attempts = 0;
+    const maxAttempts = 12; // 12 * 15 сек = 3 минуты
 
-    pendingAccidentsTaskId = taskId;
-    const maxAttempts = 5; // до ~50 сек автоматического ожидания
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      const waitMs = attempt === 1 ? 12000 : 10000;
-      if (statusCallback) {
-        statusCallback(`ГИБДД формирует отчёт по ДТП (попытка ${attempt}/${maxAttempts})...`);
+    backgroundPollTimer = setInterval(async () => {
+      attempts++;
+      if (!pendingAccidentsTaskId || attempts > maxAttempts) {
+        clearInterval(backgroundPollTimer);
+        return;
       }
-      await sleep(waitMs);
       const pollResp = await apiRequest('accidents-rt', { task: taskId, ...idParam });
-      if (pollResp && (pollResp.status === 'done' || pollResp.success === 0 || Array.isArray(pollResp.records))) {
-        if (pollResp.status === 'done') pendingAccidentsTaskId = null;
-        return pollResp;
+      if (lastApiRaw) {
+        lastApiRaw.accidentsRt = pollResp;
       }
-    }
-    return { ...initialResp, taskId, stillPending: true };
+      if (pollResp && (pollResp.status === 'done' || pollResp.success === 0 || Array.isArray(pollResp.records))) {
+        if (pollResp.status === 'done' || pollResp.success === 0) {
+          pendingAccidentsTaskId = null;
+          clearInterval(backgroundPollTimer);
+        }
+        renderAllData(lastApiRaw, normalizedId, lastApiRaw._totalCost || 0);
+      }
+    }, 15000);
   }
 
   async function retryPendingAccidents() {
@@ -728,10 +738,10 @@
     }
     const pollResp = await apiRequest('accidents-rt', { task: pendingAccidentsTaskId, ...(lastCheckedIdParam || {}) });
     lastApiRaw.accidentsRt = pollResp;
-    if (pollResp.status === 'done') {
+    if (pollResp.status === 'done' || pollResp.success === 0) {
       pendingAccidentsTaskId = null;
     }
-    renderAllData(lastApiRaw, lastCheckedIdParam?.vin || lastCheckedIdParam?.body || '', 0);
+    renderAllData(lastApiRaw, lastCheckedIdParam?.vin || lastCheckedIdParam?.body || '', lastApiRaw._totalCost || 0);
   }
 
   async function checkVehicle() {
@@ -747,11 +757,12 @@
       return;
     }
 
+    if (backgroundPollTimer) clearInterval(backgroundPollTimer);
     btn.disabled = true;
     btn.textContent = "Запрашиваем базы...";
     result.className = "result";
     result.style.display = "block";
-    result.textContent = "Шаг 1/3: Определяем идентификаторы автомобиля...";
+    result.textContent = "Шаг 1/3: Определяем VIN и СТС автомобиля...";
     pendingAccidentsTaskId = null;
 
     let totalCost = 0;
@@ -820,54 +831,57 @@
       const euroParams = { ...idParam };
       if (plateRaw) euroParams.plate = plateRaw;
 
-      // Сначала запускаем задачу /accidents-rt, чтобы она уже считалась в ГИБДД параллельно с остальными базами
+      // Ставим задачу в ГИБДД ДТП сразу, пока идут остальные запросы
       const accRtPromise = apiRequest('accidents-rt', idParam);
 
       const methodsToRun = checkMode === 'express'
         ? [
-            { key: 'score', ep: isBodyNumber ? 'score-body' : 'score', p: idParam },
-            { key: 'reg', ep: isBodyNumber ? 'body' : 'vin', p: idParam },
-            { key: 'pledge', ep: 'pledge', p: idParam },
-            { key: 'lizing', ep: 'lizing', p: idParam },
-            { key: 'accArchive', ep: 'accidents', p: idParam },
-            { key: 'euro', ep: 'europrotocol', p: euroParams },
-            { key: 'hidden', ep: 'hidden-damage', p: idParam },
-            { key: 'probeg', ep: 'probeg', p: idParam }
+            { key: 'score', label: 'Ограничения и розыск (Score)', ep: isBodyNumber ? 'score-body' : 'score', p: idParam },
+            { key: 'reg', label: 'История регистрации ГИБДД', ep: isBodyNumber ? 'body' : 'vin', p: idParam },
+            { key: 'pledge', label: 'Реестр залогов ФНП', ep: 'pledge', p: idParam },
+            { key: 'lizing', label: 'Лизинг (Федресурс)', ep: 'lizing', p: idParam },
+            { key: 'accArchive', label: 'Архив ДТП', ep: 'accidents', p: idParam },
+            { key: 'euro', label: 'Европротокол', ep: 'europrotocol', p: euroParams },
+            { key: 'hidden', label: 'Скрытые ДТП и расчёты ремонта', ep: 'hidden-damage', p: idParam },
+            { key: 'probeg', label: 'Пробеги ЕАИСТО', ep: 'probeg', p: idParam }
           ]
         : [
-            { key: 'score', ep: isBodyNumber ? 'score-body' : 'score', p: idParam },
-            { key: 'reg', ep: isBodyNumber ? 'body' : 'vin', p: idParam },
-            { key: 'decode', ep: 'decode', p: idParam },
-            { key: 'pledge', ep: 'pledge', p: idParam },
-            { key: 'lizing', ep: 'lizing', p: idParam },
-            { key: 'elpts', ep: 'elpts', p: idParam },
-            { key: 'customs', ep: isBodyNumber ? 'customs-fts' : 'customs', p: idParam },
-            { key: 'accArchive', ep: 'accidents', p: idParam },
-            { key: 'euro', ep: 'europrotocol', p: euroParams },
-            { key: 'hidden', ep: 'hidden-damage', p: idParam },
-            { key: 'probeg', ep: 'probeg', p: idParam },
-            { key: 'offers', ep: 'offers', p: idParam },
-            { key: 'price', ep: 'price', p: idParam },
-            { key: 'service', ep: 'service', p: idParam },
-            { key: 'recalls', ep: 'recalls', p: idParam },
-            { key: 'osago', ep: 'osago', p: plateRaw ? { plate: plateRaw, ...idParam } : idParam },
-            { key: 'osagoHist', ep: 'osago-history', p: idParam },
-            { key: 'taxi', ep: 'taxi', p: plateRaw ? { plate: plateRaw } : idParam },
-            { key: 'sharing', ep: 'sharing', p: plateRaw ? { plate: plateRaw } : idParam },
-            { key: 'plates', ep: 'plate-history', p: idParam },
-            { key: 'autopark', ep: 'autopark', p: idParam },
-            { key: 'lawsuits', ep: 'lawsuits', p: idParam },
-            { key: 'prosCons', ep: 'pros-cons', p: idParam }
+            { key: 'score', label: 'Ограничения и розыск (Score)', ep: isBodyNumber ? 'score-body' : 'score', p: idParam },
+            { key: 'reg', label: 'История регистрации ГИБДД', ep: isBodyNumber ? 'body' : 'vin', p: idParam },
+            { key: 'decode', label: 'Расшифровка VIN', ep: 'decode', p: idParam },
+            { key: 'pledge', label: 'Реестр залогов ФНП', ep: 'pledge', p: idParam },
+            { key: 'lizing', label: 'Лизинг (Федресурс)', ep: 'lizing', p: idParam },
+            { key: 'elpts', label: 'Электронный ПТС (ЭПТС)', ep: 'elpts', p: idParam },
+            { key: 'customs', label: 'Таможня (ФТС)', ep: isBodyNumber ? 'customs-fts' : 'customs', p: idParam },
+            { key: 'accArchive', label: 'Архив ДТП', ep: 'accidents', p: idParam },
+            { key: 'euro', label: 'Европротокол', ep: 'europrotocol', p: euroParams },
+            { key: 'hidden', label: 'Скрытые ДТП и расчёты ремонта', ep: 'hidden-damage', p: idParam },
+            { key: 'probeg', label: 'Пробеги ЕАИСТО', ep: 'probeg', p: idParam },
+            { key: 'offers', label: 'Объявления о продаже', ep: 'offers', p: idParam },
+            { key: 'price', label: 'Рыночная оценка', ep: 'price', p: idParam },
+            { key: 'service', label: 'Сервисная история', ep: 'service', p: idParam },
+            { key: 'recalls', label: 'Отзывные кампании', ep: 'recalls', p: idParam },
+            { key: 'osago', label: 'Полисы ОСАГО (текущий)', ep: 'osago', p: plateRaw ? { plate: plateRaw, ...idParam } : idParam },
+            { key: 'osagoHist', label: 'История полисов ОСАГО', ep: 'osago-history', p: idParam },
+            { key: 'taxi', label: 'Реестр такси', ep: 'taxi', p: plateRaw ? { plate: plateRaw } : idParam },
+            { key: 'sharing', label: 'Каршеринг', ep: 'sharing', p: plateRaw ? { plate: plateRaw } : idParam },
+            { key: 'plates', label: 'История госномеров', ep: 'plate-history', p: idParam },
+            { key: 'autopark', label: 'Номер двигателя', ep: 'autopark', p: idParam },
+            { key: 'lawsuits', label: 'Арбитражные дела', ep: 'lawsuits', p: idParam },
+            { key: 'prosCons', label: 'Болячки модели', ep: 'pros-cons', p: idParam }
           ];
 
       const batchMap = await runThrottledBatch(methodsToRun, (done, all) => {
         result.textContent = `Шаг 2/3: Опрашиваем реестры (${done} из ${all})...`;
       });
 
-      const accRtInitial = await accRtPromise;
-      const accRtFinal = await pollAccidentsRt(accRtInitial, idParam, msg => {
-        result.textContent = `Шаг 3/3: ${msg}`;
-      });
+      let accRtFinal = await accRtPromise;
+      // Первая быстрая проверка готовности ДТП ГИБДД через 15 секунд
+      if (accRtFinal && accRtFinal.taskId && accRtFinal.status !== 'done' && accRtFinal.success !== 0) {
+        result.textContent = `Шаг 3/3: Ожидаем ответ портала ГИБДД по ДТП (15 сек)...`;
+        await sleep(15000);
+        accRtFinal = await apiRequest('accidents-rt', { task: accRtFinal.taskId, ...idParam });
+      }
 
       const apiMap = {
         gos2vin: gosData,
@@ -898,7 +912,13 @@
         }
       }
 
-      lastApiRaw = { ...apiMap, fsspFromRestrict };
+      lastApiRaw = { ...apiMap, fsspFromRestrict, _metaList: methodsToRun, _totalCost: totalCost };
+
+      if (accRtFinal && accRtFinal.taskId && accRtFinal.status !== 'done' && accRtFinal.success !== 0) {
+        pendingAccidentsTaskId = accRtFinal.taskId;
+        startBackgroundAccidentsPoll(accRtFinal.taskId, idParam, normalizedId);
+      }
+
       renderAllData(lastApiRaw, normalizedId, totalCost);
 
     } catch (err) {
@@ -910,9 +930,36 @@
     }
   }
 
+  function formatApiDiagStatus(resp) {
+    if (!resp) return { text: 'Не запрашивалось', cls: '' };
+    if (resp.status === 'pending' || resp.status === 'processing') {
+      return { text: 'ГИБДД готовит отчёт...', cls: 'warn' };
+    }
+    if (resp.code === 'NOT_ALLOWED' || resp.code === 'API_DISABLED') {
+      return { text: 'Отключено в кабинете (403)', cls: 'bad' };
+    }
+    if (resp.code === 'INSUFFICIENT_BALANCE') {
+      return { text: 'Недостаточно средств (402)', cls: 'bad' };
+    }
+    if (resp.code === 'NO_TOKEN' || resp.code === 'TOKEN_INVALID') {
+      return { text: 'Неверный токен (401)', cls: 'bad' };
+    }
+    if (resp.success === 0 || resp.error) {
+      return { text: `Ошибка: ${resp.code || resp.error}`, cls: 'warn' };
+    }
+    const recs = extractRecords(resp);
+    if (recs.length > 0) {
+      return { text: `OK · записей: ${recs.length}`, cls: 'ok' };
+    }
+    if (resp.found === 0) {
+      return { text: 'OK · записей нет (found: 0)', cls: 'ok' };
+    }
+    return { text: 'OK · ответ получен', cls: 'ok' };
+  }
+
   function renderAllData(apiMap, normalizedId, totalCost) {
     const result = document.getElementById("vehicleResult");
-    const veh = apiMap.reg?.vehicle || apiMap.score?.vehicle || apiMap.decode || apiMap.reg || {};
+    const veh = apiMap.reg?.vehicle || apiMap.score?.record || apiMap.score?.vehicle || apiMap.decode || apiMap.reg || {};
 
     if (!value("brand")) {
       const bName = [veh.brand || veh.marka, veh.model].filter(Boolean).join(" ");
@@ -926,32 +973,32 @@
       if (sVal) document.getElementById("sts").value = sVal;
     }
 
-    // 1. Ограничения и розыск (/score)
+    // 1. Ограничения и розыск (/score — учтены поля record, restrictions, searches, status)
     const scoreFail = isApiFailed(apiMap.score);
     const restrictions = extractRecords(apiMap.score, ['restrictions', 'restrict']);
-    const wantedArr = extractRecords(apiMap.score, ['wanted', 'search']);
+    const wantedArr = extractRecords(apiMap.score, ['searches', 'wanted', 'search']);
     const isRestricted = restrictions.length > 0 || apiMap.score?.status?.restricted === true;
-    const isWanted = wantedArr.length > 0 || apiMap.score?.status?.wanted === true;
+    const isWanted = wantedArr.length > 0 || apiMap.score?.status?.wanted === true || apiMap.score?.status?.spec_wanted === true;
 
     document.getElementById("chk_restrict").checked = !scoreFail && !isRestricted;
     setPill("pill_restrict",
-      scoreFail ? "Сбой ГИБДД" : (isRestricted ? `Запретов: ${restrictions.length || 1}` : "Чисто"),
+      scoreFail ? (apiMap.score?.code || "Сбой ГИБДД") : (isRestricted ? `Запретов: ${restrictions.length || 1}` : "Чисто"),
       scoreFail ? "warn" : (isRestricted ? "bad" : "ok")
     );
 
     document.getElementById("chk_wanted").checked = !scoreFail && !isWanted;
     setPill("pill_wanted",
-      scoreFail ? "Сбой ГИБДД" : (isWanted ? "В РОЗЫСКЕ" : "Чисто"),
+      scoreFail ? (apiMap.score?.code || "Сбой ГИБДД") : (isWanted ? "В РОЗЫСКЕ" : "Чисто"),
       scoreFail ? "warn" : (isWanted ? "bad" : "ok")
     );
 
     // 2. Залог ФНП
     const pledgeFail = isApiFailed(apiMap.pledge);
     const pledges = extractRecords(apiMap.pledge, ['pledges', 'notifications']);
-    const isPledged = pledges.length > 0 || apiMap.pledge?.is_pledged === true || apiMap.pledge?.found === true;
+    const isPledged = pledges.length > 0 || apiMap.pledge?.status === 'active' || Number(apiMap.pledge?.active_count || 0) > 0;
     document.getElementById("chk_pledge").checked = !pledgeFail && !isPledged;
     setPill("pill_pledge",
-      pledgeFail ? "Сбой ФНП" : (isPledged ? `В залоге (${pledges.length || 1})` : "Чисто"),
+      pledgeFail ? (apiMap.pledge?.code || "Сбой ФНП") : (isPledged ? `В залоге (${pledges.length || apiMap.pledge?.active_count || 1})` : "Чисто"),
       pledgeFail ? "warn" : (isPledged ? "bad" : "ok")
     );
 
@@ -960,7 +1007,7 @@
     const isLeased = leasings.length > 0 || apiMap.lizing?.found === true;
     document.getElementById("chk_lizing").checked = !isApiFailed(apiMap.lizing) && !isLeased;
     setPill("pill_lizing",
-      !apiMap.lizing ? "Не запрашивалось" : (isApiFailed(apiMap.lizing) ? "Сбой базы" : (isLeased ? `Лизинг (${leasings.length || 1})` : "Чисто")),
+      !apiMap.lizing ? "Не запрашивалось" : (isApiFailed(apiMap.lizing) ? (apiMap.lizing.code || "Ошибка") : (isLeased ? `Лизинг (${leasings.length || 1})` : "Чисто")),
       isLeased ? "warn" : (apiMap.lizing && !isApiFailed(apiMap.lizing) ? "ok" : "warn")
     );
 
@@ -968,7 +1015,7 @@
     const elptsFound = apiMap.elpts?.found === true || Boolean(apiMap.elpts?.elptsNumber || apiMap.elpts?.status);
     document.getElementById("chk_elpts").checked = Boolean(apiMap.elpts && !isApiFailed(apiMap.elpts));
     setPill("pill_elpts",
-      !apiMap.elpts ? "Не запрашивалось" : (isApiFailed(apiMap.elpts) ? "Сбой базы" : (elptsFound ? (apiMap.elpts.status || "ЭПТС найден") : "Бумажный ПТС")),
+      !apiMap.elpts ? "Не запрашивалось" : (isApiFailed(apiMap.elpts) ? (apiMap.elpts.code || "Ошибка") : (elptsFound ? (apiMap.elpts.status || "ЭПТС найден") : "Бумажный ПТС")),
       apiMap.elpts && !isApiFailed(apiMap.elpts) ? "ok" : "warn"
     );
 
@@ -976,14 +1023,14 @@
     const customsFound = customsList.length > 0 || apiMap.customs?.found === true;
     document.getElementById("chk_customs").checked = Boolean(apiMap.customs && !isApiFailed(apiMap.customs));
     setPill("pill_customs",
-      !apiMap.customs ? "Не запрашивалось" : (isApiFailed(apiMap.customs) ? "Сбой ФТС" : (customsFound ? "Ввоз / ФТС" : "РФ / Без ФТС")),
+      !apiMap.customs ? "Не запрашивалось" : (isApiFailed(apiMap.customs) ? (apiMap.customs.code || "Ошибка") : (customsFound ? "Ввоз / ФТС" : "РФ / Без ФТС")),
       apiMap.customs && !isApiFailed(apiMap.customs) ? "ok" : "warn"
     );
 
     // 5. ДТП ГИБДД (/accidents-rt) + Архив ДТП (/accidents)
     const rtRecords = extractRecords(apiMap.accidentsRt, ['records', 'accidents']);
     const archRecords = extractRecords(apiMap.accArchive, ['records', 'accidents']);
-    const rtPending = Boolean(apiMap.accidentsRt?.stillPending || apiMap.accidentsRt?.status === 'pending' || apiMap.accidentsRt?.status === 'processing');
+    const rtPending = Boolean(apiMap.accidentsRt?.status === 'pending' || apiMap.accidentsRt?.status === 'processing');
     const rtFail = isApiFailed(apiMap.accidentsRt) && !rtPending;
     const totalOfficialDtp = Math.max(rtRecords.length, archRecords.length);
 
@@ -991,7 +1038,7 @@
     setPill("pill_accidents",
       totalOfficialDtp > 0
         ? `ДТП: ${totalOfficialDtp} (ГИБДД: ${rtRecords.length}, архив: ${archRecords.length})`
-        : (rtPending ? "ГИБДД формирует..." : (rtFail ? "Сбой ГИБДД" : "Без ДТП")),
+        : (rtPending ? "ГИБДД готовит (авто-опрос)..." : (rtFail ? (apiMap.accidentsRt?.code || "Сбой ГИБДД") : "Без ДТП")),
       totalOfficialDtp > 0 ? "bad" : ((rtPending || rtFail) ? "warn" : "ok")
     );
 
@@ -1005,18 +1052,18 @@
     setPill("pill_hidden",
       hiddenCount > 0
         ? `Найдено: ${hiddenCount} (расчёты: ${hiddenRecords.length}, евро: ${euroRecords.length})`
-        : (hiddenFail ? "Сбой базы" : "Не найдено"),
+        : (hiddenFail ? (apiMap.hidden?.code || "Ошибка доступа") : "Не найдено"),
       hiddenCount > 0 ? "bad" : (hiddenFail ? "warn" : "ok")
     );
 
-    // 7. Пробеги ЕАИСТО
+    // 7. Пробеги ЕАИСТО (исправлено под поле car_mileage)
     const probegFail = isApiFailed(apiMap.probeg);
-    const mileages = extractRecords(apiMap.probeg, ['mileages', 'inspections', 'cards']);
+    const mileages = extractRecords(apiMap.probeg, ['records', 'mileages', 'inspections', 'cards']);
     let rollback = false;
     const sortedM = [...mileages].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
     for (let i = 1; i < sortedM.length; i++) {
-      const prev = Number(sortedM[i - 1].mileage || sortedM[i - 1].value || 0);
-      const curr = Number(sortedM[i].mileage || sortedM[i].value || 0);
+      const prev = Number(sortedM[i - 1].car_mileage ?? sortedM[i - 1].mileage ?? sortedM[i - 1].value ?? 0);
+      const curr = Number(sortedM[i].car_mileage ?? sortedM[i].mileage ?? sortedM[i].value ?? 0);
       if (prev > 0 && curr > 0 && curr < prev) {
         rollback = true;
         break;
@@ -1024,7 +1071,7 @@
     }
     document.getElementById("chk_probeg").checked = !probegFail && !rollback;
     setPill("pill_probeg",
-      probegFail ? "Сбой ЕАИСТО" : (rollback ? "СКРУТКА ПРОБЕГА!" : (mileages.length ? `Фиксаций: ${mileages.length}` : "Нет карт ТО")),
+      probegFail ? (apiMap.probeg?.code || "Сбой ЕАИСТО") : (rollback ? "СКРУТКА ПРОБЕГА!" : (mileages.length ? `Фиксаций: ${mileages.length}` : "Нет карт ТО")),
       probegFail ? "warn" : (rollback ? "bad" : "ok")
     );
 
@@ -1084,7 +1131,7 @@
       lawsuits.length ? "warn" : (apiMap.lawsuits ? "ok" : "")
     );
 
-    // Рыночная цена (исправлено под структуру price.average / min / max)
+    // Рыночная цена
     const priceObj = apiMap.price?.price || apiMap.price?.data?.price || apiMap.price || {};
     const marketAvg = priceObj.average || priceObj.avg;
     const marketMin = priceObj.min;
@@ -1093,37 +1140,41 @@
       document.getElementById("price").value = Math.round(Number(marketAvg));
     }
 
-    // Сводка стоп-факторов в Разделе 01
+    // Сводка в Разделе 01
     const redFlags = [];
     const warnFlags = [];
     if (isWanted) redFlags.push("Автомобиль в РОЗЫСКЕ ГИБДД!");
     if (isRestricted) redFlags.push(`Запреты на регистрационные действия: ${restrictions.length || 1} шт.`);
-    if (isPledged) redFlags.push(`Автомобиль в ЗАЛОГЕ (реестр ФНП): ${pledges.length || 1} шт.`);
+    if (isPledged) redFlags.push(`Автомобиль в ЗАЛОГЕ (реестр ФНП): ${pledges.length || apiMap.pledge?.active_count || 1} шт.`);
     if (totalOfficialDtp > 0) warnFlags.push(`Зафиксированы ДТП (ГИБДД: ${rtRecords.length} шт., архив: ${archRecords.length} шт.).`);
     if (hiddenCount > 0) warnFlags.push(`Найдены скрытые ДТП / расчёты ремонта (${hiddenRecords.length}) и европротоколы (${euroRecords.length}).`);
     if (rollback) warnFlags.push("Выявлена СКРУТКА ПРОБЕГА по базе техосмотров ЕАИСТО.");
     if (isTaxi || isSharing || osagoTaxi) warnFlags.push("Обнаружены следы работы в ТАКСИ или КАРШЕРИНГЕ.");
     if (isLeased) warnFlags.push(`Найдены записи о ЛИЗИНГЕ (${leasings.length || 1}).`);
-    if (rtPending) warnFlags.push("База ДТП ГИБДД ещё формирует ответ — нажмите кнопку обновления ниже через 20 сек.");
-    if (scoreFail || rtFail) warnFlags.push("Часть серверов ГИБДД временно не ответила (PROVIDER_FAIL) — проверьте повторно.");
+    if (rtPending) warnFlags.push("База ДТП ГИБДД ещё формирует ответ — страница обновляет статус каждые 15 сек.");
+
+    const failedBlocks = (apiMap._metaList || []).filter(m => isApiFailed(apiMap[m.key]));
+    if (failedBlocks.length) {
+      warnFlags.push(`Не ответили или отключены в кабинете: ${failedBlocks.length} из ${apiMap._metaList.length} баз (см. таблицу диагностики ниже).`);
+    }
 
     const engineNum = apiMap.autopark?.engineNumber || apiMap.autopark?.engine_number || veh.engineNumber || "—";
     const ptsNum = veh.pts ? (typeof veh.pts === 'string' ? veh.pts : [veh.pts.series, veh.pts.number].filter(Boolean).join(' ')) : '—';
 
     result.className = redFlags.length ? "result danger" : (warnFlags.length ? "result warning" : "result success");
     result.innerHTML = `
-      <strong>${redFlags.length ? "СТОП-ФАКТОР: критические ограничения" : (warnFlags.length ? "ВНИМАНИЕ: выявлены события / замечания" : "Юридически чисто по всем ответившим базам")}</strong><br>
+      <strong>${redFlags.length ? "СТОП-ФАКТОР: критические ограничения" : (warnFlags.length ? "ВНИМАНИЕ: выявлены события или ошибки источников" : "Юридически чисто по всем ответившим базам")}</strong><br>
       VIN / Кузов: <b>${escapeHtml(normalizedId)}</b> · Номер ДВС: <b>${escapeHtml(String(engineNum))}</b> · ПТС: <b>${escapeHtml(ptsNum)}</b><br>
       ${[...redFlags, ...warnFlags].map(f => `• ${escapeHtml(f)}`).join("<br>")}
-      ${rtPending ? `<br><button id="btnRetryAccidents" type="button" class="secondary small-btn" onclick="retryPendingAccidents()">Допроверить ДТП ГИБДД сейчас</button>` : ''}
+      ${rtPending ? `<br><button id="btnRetryAccidents" type="button" class="secondary small-btn" onclick="retryPendingAccidents()">Проверить готовность ДТП ГИБДД сейчас</button>` : ''}
       <div class="muted" style="font-size:12px; margin-top:6px;">
-        Статус учёта: ${escapeHtml(apiMap.score?.recordStatus || '—')} · Списано за запрос: <b>${totalCost.toFixed(2)} ₽</b>
+        Статус учёта: ${escapeHtml(veh.recordStatus || '—')} · Списано за запрос: <b>${totalCost.toFixed(2)} ₽</b>
       </div>
     `;
 
-    // Подробная расшифровка всех блоков в Разделе 03
     let detailsHtml = "";
 
+    // Сводка ТС
     const plateHist = extractRecords(apiMap.plates, ['plates', 'history']);
     detailsHtml += `<div class="detail-box">
       <h3>Сводка ТС, комплектация и рыночная цена</h3>
@@ -1136,11 +1187,11 @@
       </div>
     </div>`;
 
-    // Блок 1: Официальные ДТП ГИБДД + Архив ДТП
+    // Официальные ДТП ГИБДД + Архив ДТП
     if (rtRecords.length || archRecords.length || rtPending) {
       detailsHtml += `<div class="detail-box" style="border-color:#f6dfb2; background:#fffdf8;">
         <h3>ДТП по базе ГИБДД (${rtRecords.length}) и архиву (${archRecords.length})</h3>
-        ${rtPending && !rtRecords.length ? `<div class="detail-item">ГИБДД ещё обрабатывает запрос (задача ${escapeHtml(pendingAccidentsTaskId || '')}). <button type="button" class="secondary small-btn" onclick="retryPendingAccidents()">Обновить результат ГИБДД</button></div>` : ''}
+        ${rtPending && !rtRecords.length ? `<div class="detail-item">ГИБДД формирует отчёт (задача ${escapeHtml(pendingAccidentsTaskId || '')}). Автообновление включено. <button type="button" class="secondary small-btn" onclick="retryPendingAccidents()">Обновить вручную</button></div>` : ''}
         ${rtRecords.map((a, idx) => `
           <div class="detail-item">
             <b>ГИБДД #${idx + 1} · ${escapeHtml(a.date || '—')}</b> — ${escapeHtml(a.type || 'ДТП')}
@@ -1159,7 +1210,7 @@
       </div>`;
     }
 
-    // Блок 2: Скрытые ДТП, расчёты ремонта, страховые выплаты и европротокол
+    // Скрытые ДТП и европротокол
     if (hiddenRecords.length || euroRecords.length) {
       detailsHtml += `<div class="detail-box" style="border-color:#f8caca; background:#fffafa;">
         <h3>Скрытые ДТП, расчёты ремонта (${hiddenRecords.length}) и европротоколы (${euroRecords.length})</h3>
@@ -1181,7 +1232,7 @@
       </div>`;
     }
 
-    // Блок 3: Ограничения ГИБДД и ФССП
+    // Ограничения ГИБДД и ФССП
     if (isRestricted) {
       detailsHtml += `<div class="detail-box" style="border-color:#f8caca; background:#fffafa;">
         <h3>Ограничения ГИБДД и долги приставов (${restrictions.length})</h3>
@@ -1204,7 +1255,7 @@
       </div>`;
     }
 
-    // Блок 4: Владельцы
+    // Владельцы
     if (owners.length) {
       detailsHtml += `<div class="detail-box">
         <h3>Периоды владения (${owners.length})</h3>
@@ -1218,20 +1269,21 @@
       </div>`;
     }
 
-    // Блок 5: Пробеги ЕАИСТО
+    // Пробеги ЕАИСТО
     if (sortedM.length) {
       detailsHtml += `<div class="detail-box">
         <h3>Пробеги по техосмотрам ЕАИСТО (${sortedM.length})</h3>
-        ${sortedM.map(m => `
-          <div class="detail-item">
-            ${escapeHtml(m.date || '—')}: <b>${Number(m.mileage || m.value || 0).toLocaleString('ru-RU')} км</b>
+        ${sortedM.map(m => {
+          const km = Number(m.car_mileage ?? m.mileage ?? m.value ?? 0);
+          return `<div class="detail-item">
+            ${escapeHtml(m.date || '—')}: <b>${km.toLocaleString('ru-RU')} км</b>
             ${m.cardNumber ? ` <span class="muted">(ДК № ${escapeHtml(m.cardNumber)})</span>` : ''}
-          </div>
-        `).join('')}
+          </div>`;
+        }).join('')}
       </div>`;
     }
 
-    // Блок 6: Объявления о продаже
+    // Объявления о продаже
     if (offers.length) {
       detailsHtml += `<div class="detail-box">
         <h3>История объявлений о продаже (${offers.length})</h3>
@@ -1241,47 +1293,23 @@
             Цена: <b>${ad.price ? Number(ad.price).toLocaleString('ru-RU') + ' ₽' : '—'}</b> ·
             Пробег: <b>${ad.mileage ? Number(ad.mileage).toLocaleString('ru-RU') + ' км' : '—'}</b>
             ${ad.city || ad.region ? ` (${escapeHtml(ad.city || ad.region)})` : ''}
-            ${Array.isArray(ad.photos) && ad.photos.length ? ` · Фото: ${ad.photos.length} шт.` : ''}
           </div>
         `).join('')}
       </div>`;
     }
 
-    // Блок 7: ОСАГО, Сервис и Отзывные
-    if (allOsago.length || services.length || recalls.length) {
-      detailsHtml += `<div class="detail-box">
-        <h3>Полисы ОСАГО, сервис и отзывные кампании</h3>
-        ${allOsago.map(p => `
-          <div class="detail-item">
-            ОСАГО ${escapeHtml([p.series, p.number].filter(Boolean).join(' '))} (${escapeHtml(p.insurer || p.company || 'СК')}) —
-            с ${escapeHtml(p.startDate || '?')} по ${escapeHtml(p.endDate || '?')}
-            ${p.purpose ? ` · Цель: <b>${escapeHtml(p.purpose)}</b>` : ''}
-          </div>
-        `).join('')}
-        ${services.map(s => `
-          <div class="detail-item">
-            Сервис ${escapeHtml(s.date || '—')}: ${escapeHtml(s.description || s.works || 'ТО / ремонт')}
-            ${s.mileage ? ` (${Number(s.mileage).toLocaleString('ru-RU')} км)` : ''}
-          </div>
-        `).join('')}
-        ${recalls.map(rc => `
-          <div class="detail-item">
-            Отзывная кампания ${escapeHtml(rc.date || '')}: ${escapeHtml(rc.title || rc.description || 'Отзыв производителя')}
-          </div>
-        `).join('')}
-      </div>`;
-    }
-
-    // Плюсы и минусы модели
-    const pros = extractRecords(apiMap.prosCons, ['pros']);
-    const cons = extractRecords(apiMap.prosCons, ['cons']);
-    if (pros.length || cons.length) {
-      detailsHtml += `<div class="detail-box">
-        <h3>Типовые плюсы и слабые места модели</h3>
-        ${pros.length ? `<div class="detail-item"><b>Плюсы:</b> ${pros.map(escapeHtml).join('; ')}</div>` : ''}
-        ${cons.length ? `<div class="detail-item"><b>На что смотреть:</b> ${cons.map(escapeHtml).join('; ')}</div>` : ''}
-      </div>`;
-    }
+    // Диагностика по каждой базе (видно сразу, что ответило, а что отключено)
+    const diagList = [
+      { label: 'ДТП ГИБДД в реальном времени (/accidents-rt)', resp: apiMap.accidentsRt },
+      ...(apiMap._metaList || []).map(m => ({ label: `${m.label} (/${m.ep})`, resp: apiMap[m.key] }))
+    ];
+    detailsHtml += `<div class="detail-box no-print">
+      <h3>Статус ответа каждого источника AvtoVinCod</h3>
+      ${diagList.map(d => {
+        const st = formatApiDiagStatus(d.resp);
+        return `<div class="diag-row"><span>${escapeHtml(d.label)}</span><span class="pill ${st.cls}">${escapeHtml(st.text)}</span></div>`;
+      }).join('')}
+    </div>`;
 
     detailsHtml += `<details><summary>Показать полный технический ответ API (JSON по всем блокам)</summary><pre>${escapeHtml(JSON.stringify(apiMap, null, 2))}</pre></details>`;
     document.getElementById("historyDetails").innerHTML = detailsHtml;
@@ -1333,7 +1361,7 @@
 
       if (sts || inn) {
         const fParams = sts ? { sts } : { inn };
-        tasks.push(apiRequest("fines-gmp", fParams).then(data => {
+        tasks.push(apiRequest("fines-gis", fParams).then(data => {
           ownerCost += getCharged(data);
           return { type: "fines", data };
         }));
@@ -1358,14 +1386,18 @@
           html += `• ФССП: <span style="color:var(--red)">${escapeHtml(fsspObj.error)}</span><br>`;
         } else {
           html += `• ФССП (судебные приставы): ${activeProcs.length
-            ? `действующих производств — <b>${activeProcs.length}</b> (всего в базе: ${proceedings.length}) на сумму <b>${Number(totalDebt).toLocaleString("ru-RU")} ₽</b>`
+            ? `действующих производств — <b>${activeProcs.length}</b> на сумму <b>${Number(totalDebt).toLocaleString("ru-RU")} ₽</b>`
             : "действующих долгов у приставов не найдено"}<br>`;
         }
       }
       if (finesObj) {
-        html += `• Неоплаченные штрафы ГИС ГМП: ${fines.length
-          ? `найдено <b>${fines.length} шт.</b> на сумму <b>${finesSum.toLocaleString("ru-RU")} ₽</b>`
-          : "неоплаченных штрафов не найдено"}<br>`;
+        if (finesObj.success === 0 && finesObj.error) {
+          html += `• Штрафы ГИС ГМП: <span style="color:var(--red)">${escapeHtml(finesObj.error)}</span><br>`;
+        } else {
+          html += `• Неоплаченные штрафы ГИС ГМП: ${fines.length
+            ? `найдено <b>${fines.length} шт.</b> на сумму <b>${finesSum.toLocaleString("ru-RU")} ₽</b>`
+            : "неоплаченных штрафов не найдено"}<br>`;
+        }
       }
 
       if (activeProcs.length) {
@@ -1460,6 +1492,7 @@
 
   function clearForm() {
     if (!confirm("Очистить все поля формы?")) return;
+    if (backgroundPollTimer) clearInterval(backgroundPollTimer);
 
     document.querySelectorAll("input, textarea").forEach(el => {
       if (el.type === "checkbox") el.checked = false;
